@@ -19,7 +19,7 @@ Mudrava Icon Field for ACF with Lucide adds a new field type to Advanced Custom 
 
 ### Features
 
-- **Visual Icon Picker** - Browse and select from 2,102 Lucide icons and 3,472 brand logos
+- **Visual Icon Picker** - Browse and select from 2,151 Lucide icons and 3,476 brand logos
 - **Brand Icons** - Brand logos use Simple Icons values such as `simple:facebook`
 - **Smart Search** - Filter icons by name or build-time search tags instantly
 - **Performant** - Lazy icon catalog over a local REST endpoint, byte-offset sprite lookups (no full-file scans), inline frontend SVG output, paginated grid (100 icons per page)

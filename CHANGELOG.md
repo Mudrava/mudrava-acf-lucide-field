@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-11-30
+
+### Added
+
+- Updated bundled assets to `lucide-static` 1.84.0 (2151 Lucide symbols; 49 net new icons: the sports family `baseball`, `basketball`, `beach-ball`, `bowling`, `boxing-glove`, `football`, `football-helmet`, `golf-ball`, `ice-skate`, `shuttlecock`, `table-tennis`, `tennis-ball`, the text alignment family `square-text-align-*`, `chevrons-down-up-offset`, `chevrons-right-left-offset`, `columns-2-plus-*`, `rows-2-plus-*`, `elevator`, `train-high-speed`, `steering-wheel`, `balcony`, `braces-sigma`, `stairs-arrow-*`, `screwdriver`, `trash-leaf`, `mail-send`, `plane-off`, `globe-clock`, `file-text-sparkles`, `image-sparkles`, the `app-window(-mac)-plus/minus` family and more). `simple-icons` bumped to `16.39.0`: 4 new brand logos (AI SDK, Browserslist, EVE, Open VSX), brand count 3476.
+
+### Changed
+
+- Upstream rename `rectangle-landscape-play` to `rectangle-horizontal-play`; the artwork is byte-identical and stored values with the old name keep rendering through the compatibility alias.
+
 ## [1.7.0] - 2026-11-23
 
 ### Added

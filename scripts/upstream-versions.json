@@ -1,12 +1,12 @@
 {
   "lucideStatic": {
-    "version": "1.78.0",
-    "integrity": "sha512-iEVJ83JKHCP8O1LA5G4x2ybQjIdr86PcyrH0GrU2Y22uHaF+rAIGKNKOiJO/Xd+qMWcpzDUjeQ6IHr7Q399VyA==",
-    "tarball": "https://registry.npmjs.org/lucide-static/-/lucide-static-1.78.0.tgz"
+    "version": "1.84.0",
+    "integrity": "sha512-nr7xSL04HGusrhcIsFeUrPN0uGQ0ZJFx3oTBZStMBSjszS0xOtI/sl1YrRH3iQ1MDPo+yrJZlAmk2u+4P3WvIQ==",
+    "tarball": "https://registry.npmjs.org/lucide-static/-/lucide-static-1.84.0.tgz"
   },
   "simpleIcons": {
-    "version": "16.38.1",
-    "integrity": "sha512-q4JnGp1cgeASp4jzEsmSh/7BD/e2y7aYO8XST+QBEvOJ5wzZ/9WRmKsI+QUwkfPUSiXC+sfh2+QetD38zl3N0g==",
-    "tarball": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.38.1.tgz"
+    "version": "16.39.0",
+    "integrity": "sha512-LHSABBcOUtTnBTclT0cNigYQkcYrJQONMD3E3FTIfkg3i2BOH7y8U8dYJapwxODMLgK5QRNlmKGzLZF1gLE6mQ==",
+    "tarball": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.39.0.tgz"
   }
 }

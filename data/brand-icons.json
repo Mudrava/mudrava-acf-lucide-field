@@ -655,6 +655,14 @@
     "Air Transat",
     "#172B54"
   ],
+  "aisdk": [
+    "brand",
+    "logo",
+    "simple-icons",
+    "aisdk",
+    "AI SDK",
+    "#000000"
+  ],
   "ajv": [
     "brand",
     "logo",
@@ -3278,6 +3286,14 @@
     "broadcom",
     "Broadcom",
     "#E31837"
+  ],
+  "browserslist": [
+    "brand",
+    "logo",
+    "simple-icons",
+    "browserslist",
+    "Browserslist",
+    "#FFD539"
   ],
   "bruno": [
     "brand",
@@ -6333,7 +6349,7 @@
     "simple-icons",
     "docker",
     "Docker",
-    "#2496ED"
+    "#6172FF"
   ],
   "docsdotrs": [
     "brand",
@@ -7366,6 +7382,14 @@
     "europeanunion",
     "European Union",
     "#003399"
+  ],
+  "eve": [
+    "brand",
+    "logo",
+    "simple-icons",
+    "eve",
+    "eve",
+    "#000000"
   ],
   "eventstore": [
     "brand",
@@ -16501,7 +16525,7 @@
     "simple-icons",
     "nx",
     "Nx",
-    "#143055"
+    "#0C0C0D"
   ],
   "nxp": [
     "brand",
@@ -17134,6 +17158,14 @@
     "openvpn",
     "OpenVPN",
     "#EA7E20"
+  ],
+  "openvsx": [
+    "brand",
+    "logo",
+    "simple-icons",
+    "openvsx",
+    "OpenVSX",
+    "#8B1FD6"
   ],
   "openwrt": [
     "brand",

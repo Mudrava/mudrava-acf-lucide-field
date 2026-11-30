@@ -4,7 +4,7 @@ Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
 Tested up to: 7.1.5
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ A professional ACF custom field type for selecting Lucide icons and Simple Icons
 
 = Features =
 
-* **Visual Icon Picker** - Browse and select from 2,102 Lucide icons and 3,472 brand logos
+* **Visual Icon Picker** - Browse and select from 2,151 Lucide icons and 3,476 brand logos
 * **Brand Icons** - Brand logos use Simple Icons values such as `simple:facebook`
 * **Custom Icon Library** - Upload your own SVG icons under Settings, sanitized on upload and addressable as `custom:<name>`
 * **Shortcode & Helper** - `[lucide_icon]` shortcode plus `mudrava_get_lucide_icon()` helper for templates
@@ -186,6 +186,16 @@ This plugin does not use cookies.
 This plugin does not integrate with or send data to any third-party services.
 
 == Changelog ==
+
+= 1.8.0 - 2026-11-30 =
+
+### Added
+
+- Updated bundled assets to `lucide-static` `1.84.0` (2151 Lucide symbols; 49 net new icons, including the sports family `baseball`, `basketball`, `beach-ball`, `bowling`, `boxing-glove`, `football`, `football-helmet`, `golf-ball`, `ice-skate`, `shuttlecock`, `table-tennis`, `tennis-ball`, the text alignment family `square-text-align-*`, `chevrons-down-up-offset`, `chevrons-right-left-offset`, `columns-2-plus-*`, `rows-2-plus-*`, `elevator`, `train-high-speed`, `steering-wheel`, `balcony`, `braces-sigma`, `stairs-arrow-*`, `screwdriver`, `trash-leaf`, `mail-send`, `plane-off`, `globe-clock`, `file-text-sparkles`, `image-sparkles` and the `app-window(-mac)-plus/minus` family) and `simple-icons` `16.39.0` (3476 brand logos; 4 new: AI SDK, Browserslist, EVE, Open VSX).
+
+### Changed
+
+- Upstream rename `rectangle-landscape-play` to `rectangle-horizontal-play`. Stored values with the old name keep rendering through the compatibility alias, the artwork is byte-identical.
 
 = 1.7.0 - 2026-11-23 =
 

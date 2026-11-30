@@ -55,5 +55,6 @@
     "triangles-centerline-dashed-horizontal": "carets-to-axis-dashed-horizontal",
     "triangles-centerline-dashed-vertical": "carets-to-axis-dashed-vertical",
     "square-centerline-dashed-horizontal": "square-axis-dashed-vertical",
-    "square-centerline-dashed-vertical": "square-axis-dashed-horizontal"
+    "square-centerline-dashed-vertical": "square-axis-dashed-horizontal",
+    "rectangle-landscape-play": "rectangle-horizontal-play"
 }

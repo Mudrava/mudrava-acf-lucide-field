@@ -491,6 +491,12 @@
     "source": "https://www.airtransat.com",
     "guidelines": ""
   },
+  "aisdk": {
+    "title": "AI SDK",
+    "hex": "000000",
+    "source": "https://vercel.com/geist/brands#ai-sdk",
+    "guidelines": ""
+  },
   "ajv": {
     "title": "Ajv",
     "hex": "23C8D2",
@@ -2457,6 +2463,12 @@
     "title": "Broadcom",
     "hex": "E31837",
     "source": "https://www.broadcom.com/support",
+    "guidelines": ""
+  },
+  "browserslist": {
+    "title": "Browserslist",
+    "hex": "FFD539",
+    "source": "https://github.com/browserslist/browsersl.ist/blob/067a07ccb0ed6e93b9a09746f0cc14ce04ee3fd1/client/public/logo.svg",
     "guidelines": ""
   },
   "bruno": {
@@ -4747,8 +4759,8 @@
   },
   "docker": {
     "title": "Docker",
-    "hex": "2496ED",
-    "source": "https://www.docker.com/company/newsroom/media-resources",
+    "hex": "6172FF",
+    "source": "https://www.docker.com/company/newsroom/media-resources/",
     "guidelines": ""
   },
   "docsdotrs": {
@@ -5523,6 +5535,12 @@
     "title": "European Union",
     "hex": "003399",
     "source": "https://europa.eu",
+    "guidelines": ""
+  },
+  "eve": {
+    "title": "eve",
+    "hex": "000000",
+    "source": "https://vercel.com/geist/brands#eve",
     "guidelines": ""
   },
   "eventstore": {
@@ -12373,8 +12391,8 @@
   },
   "nx": {
     "title": "Nx",
-    "hex": "143055",
-    "source": "https://nx.dev",
+    "hex": "0C0C0D",
+    "source": "https://nx.dev/brands",
     "guidelines": ""
   },
   "nxp": {
@@ -12849,6 +12867,12 @@
     "title": "OpenVPN",
     "hex": "EA7E20",
     "source": "https://openvpn.net",
+    "guidelines": ""
+  },
+  "openvsx": {
+    "title": "OpenVSX",
+    "hex": "8B1FD6",
+    "source": "https://open-vsx.org",
     "guidelines": ""
   },
   "openwrt": {
