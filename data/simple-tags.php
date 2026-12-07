@@ -412,6 +412,7 @@ return array(
     'brandfetch' => array('brand', 'logo', 'simple-icons', 'brandfetch', 'Brandfetch', '#0084FF'),
     'brandfolder' => array('brand', 'logo', 'simple-icons', 'brandfolder', 'Brandfolder', '#40D1F5'),
     'brave' => array('brand', 'logo', 'simple-icons', 'brave', 'Brave', '#FB542B'),
+    'braveorigin' => array('brand', 'logo', 'simple-icons', 'braveorigin', 'Brave Origin', '#000000'),
     'breaker' => array('brand', 'logo', 'simple-icons', 'breaker', 'Breaker', '#003DAD'),
     'brenntag' => array('brand', 'logo', 'simple-icons', 'brenntag', 'Brenntag', '#1A0033'),
     'brevo' => array('brand', 'logo', 'simple-icons', 'brevo', 'Brevo', '#0B996E'),

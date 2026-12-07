@@ -4,7 +4,7 @@ Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
 Tested up to: 7.1.5
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ A professional ACF custom field type for selecting Lucide icons and Simple Icons
 
 = Features =
 
-* **Visual Icon Picker** - Browse and select from 2,151 Lucide icons and 3,476 brand logos
+* **Visual Icon Picker** - Browse and select from 2,181 Lucide icons and 3,477 brand logos
 * **Brand Icons** - Brand logos use Simple Icons values such as `simple:facebook`
 * **Custom Icon Library** - Upload your own SVG icons under Settings, sanitized on upload and addressable as `custom:<name>`
 * **Shortcode & Helper** - `[lucide_icon]` shortcode plus `mudrava_get_lucide_icon()` helper for templates
@@ -186,6 +186,16 @@ This plugin does not use cookies.
 This plugin does not integrate with or send data to any third-party services.
 
 == Changelog ==
+
+= 1.9.0 - 2026-12-07 =
+
+### Added
+
+- Updated bundled assets to `lucide-static` `1.88.0` (2181 Lucide symbols; 41 net new icons, including the `person-*` accessibility family (`person`, `person-running`, `person-sitting`, `person-swimming`, `person-walking`, `person-walking-cane`, `person-wheelchair`, `persons-holding-hands` and more), the `link-*` family (`link-horizontal`, `link-horizontal-off`, `link-broken`, `link-interlocked`, `link-off`), `grid-lines`, `circle-list`, `square-list`, `camcorder`, `display-port`, `hands-folded`, `house-plus-center`, `search-sparkles`, `user-round-stethoscope`, `bug-stop`, `bug-x`, `app-window-x` and `rectangle-vertical-arrow-down`) and `simple-icons` `16.40.0` (3477 brand logos; 1 new: Brave Origin).
+
+### Changed
+
+- Upstream renamed eleven icons. Stored values keep rendering through the compatibility alias layer: `link-2` to `link-horizontal`, `link-2-off` to `link-horizontal-off`, `unlink-2` to `link-horizontal-broken` (byte-identical artwork), and `accessibility` to `person-wheelchair-mobility`, `bike` to `person-cycling`, `unlink` to `link-broken`, `person-standing` to `person-arms-spread`, `navigation-2` to `navigation-vertical`, `navigation-2-off` to `navigation-vertical-off`, `square-split-horizontal` to `square-axis-vertical`, `square-split-vertical` to `square-axis-horizontal` (redrawn successors per the upstream catalog).
 
 = 1.8.0 - 2026-11-30 =
 

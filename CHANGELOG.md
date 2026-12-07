@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-07
+
+### Added
+
+- Updated bundled assets to `lucide-static` 1.88.0 (2181 Lucide symbols; 41 net new icons: the `person-*` accessibility family (`person`, `person-running`, `person-sitting`, `person-swimming`, `person-walking`, `person-walking-cane`, `person-wheelchair`, `persons-holding-hands` and more), the `link-*` family (`link-horizontal`, `link-horizontal-off`, `link-broken`, `link-interlocked`, `link-off`), `grid-lines`, `circle-list`, `square-list`, `camcorder`, `display-port`, `hands-folded`, `house-plus-center`, `search-sparkles`, `user-round-stethoscope`, `bug-stop`, `bug-x`, `app-window-x`, `rectangle-vertical-arrow-down` and more). `simple-icons` bumped to `16.40.0`: 1 new brand logo (Brave Origin), brand count 3477, no artwork changes.
+
+### Changed
+
+- Upstream renamed eleven icons; stored values keep rendering through the compatibility alias layer: `link-2` to `link-horizontal`, `link-2-off` to `link-horizontal-off`, `unlink-2` to `link-horizontal-broken` (byte-identical artwork), plus `accessibility` to `person-wheelchair-mobility`, `bike` to `person-cycling`, `unlink` to `link-broken`, `person-standing` to `person-arms-spread`, `navigation-2` to `navigation-vertical`, `navigation-2-off` to `navigation-vertical-off`, `square-split-horizontal` to `square-axis-vertical`, `square-split-vertical` to `square-axis-horizontal` (redrawn successors).
+
 ## [1.8.0] - 2026-11-30
 
 ### Added

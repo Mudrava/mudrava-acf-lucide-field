@@ -2423,6 +2423,12 @@
     "source": "https://brave.com/brave-branding-assets",
     "guidelines": ""
   },
+  "braveorigin": {
+    "title": "Brave Origin",
+    "hex": "000000",
+    "source": "https://brave.com/origin/",
+    "guidelines": ""
+  },
   "breaker": {
     "title": "Breaker",
     "hex": "003DAD",

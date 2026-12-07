@@ -56,5 +56,16 @@
     "triangles-centerline-dashed-vertical": "carets-to-axis-dashed-vertical",
     "square-centerline-dashed-horizontal": "square-axis-dashed-vertical",
     "square-centerline-dashed-vertical": "square-axis-dashed-horizontal",
-    "rectangle-landscape-play": "rectangle-horizontal-play"
+    "rectangle-landscape-play": "rectangle-horizontal-play",
+    "link-2": "link-horizontal",
+    "link-2-off": "link-horizontal-off",
+    "unlink-2": "link-horizontal-broken",
+    "unlink": "link-broken",
+    "accessibility": "person-wheelchair-mobility",
+    "bike": "person-cycling",
+    "person-standing": "person-arms-spread",
+    "navigation-2": "navigation-vertical",
+    "navigation-2-off": "navigation-vertical-off",
+    "square-split-horizontal": "square-axis-vertical",
+    "square-split-vertical": "square-axis-horizontal"
 }
