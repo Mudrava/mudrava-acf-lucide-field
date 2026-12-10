@@ -17,7 +17,7 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "@php unit",
+        "test": "@php vendor/bin/phpunit",
         "phpunit": "@php vendor/bin/phpunit",
         "lint": "@php vendor/bin/phpcs",
         "lint:fix": "@php vendor/bin/phpcbf"

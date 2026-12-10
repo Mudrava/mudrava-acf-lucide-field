@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.1] - 2026-12-10
+
+### Fixed
+
+- WordPress 7.2 compatibility for custom icons. Since 7.2, `wp_kses()` serializes empty SVG shape elements without the closing solidus, so a stored icon such as `<path d="M1 1h8"/>` came back as `<path d="M1 1h8">`. The picker builds its sprite with `DOMParser` in `image/svg+xml` mode, which rejects that as invalid XML, so the custom-icon sprite (`#mudrava-lucide-sprite-custom`) and its previews disappeared on 7.2 sites. Shape elements (`circle`, `ellipse`, `line`, `path`, `polygon`, `polyline`, `rect`) are restored to self-closing form after sanitization, keeping both the stored icon file and the markup sent to the picker valid XML. Icons stored before 7.2 are normalized on read as well.
+
+### Changed
+
+- Tested up to WordPress 7.2.
+- Bundled icon library pointer advanced to `lucide-static` 1.89.0. The shipped sprite and data are byte-identical to 1.88.0: the only upstream change re-serialized arc flags in `camcorder` and `camcorder-off`, which the minifier normalizes. No new icons, no renames, no alias changes.
+
 ## [1.9.0] - 2026-12-07
 
 ### Added

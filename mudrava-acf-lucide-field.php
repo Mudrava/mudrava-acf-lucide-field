@@ -3,7 +3,7 @@
  * Plugin Name:       Mudrava Icon Field for ACF with Lucide
  * Plugin URI:        https://wordpress.org/plugins/mudrava-acf-lucide-field/
  * Description:       A custom ACF field type for selecting Lucide icons and Simple Icons brand icons with a visual picker interface.
- * Version:           1.9.0
+ * Version:           1.9.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Mudrava
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-define( 'MUDRAVA_LUCIDE_FIELD_VERSION', '1.9.0' );
+define( 'MUDRAVA_LUCIDE_FIELD_VERSION', '1.9.1' );
 
 /**
  * Bundled Lucide icon asset version (upstream lucide-static release).
@@ -38,7 +38,7 @@ define( 'MUDRAVA_LUCIDE_FIELD_VERSION', '1.9.0' );
  *
  * @var string
  */
-define( 'MUDRAVA_LUCIDE_FIELD_LUCIDE_VERSION', '1.88.0' );
+define( 'MUDRAVA_LUCIDE_FIELD_LUCIDE_VERSION', '1.89.0' );
 
 /**
  * Bundled Simple Icons asset version (upstream simple-icons release).
@@ -1504,6 +1504,28 @@ function mudrava_lucide_field_set_custom_icons( array $icons ): void {
  * @param string $raw Uploaded file contents.
  * @return array{markup:string,viewBox:string}|null Null when the input is unusable.
  */
+/**
+ * Restore XML self closing on shape elements after kses sanitization.
+ *
+ * Since WordPress 7.2 kses serializes empty shape elements without the
+ * trailing solidus, so `<path d="M1 1h8"/>` comes back as `<path d="M1 1h8">`.
+ * Stored icon files and the symbol markup handed to the picker must stay
+ * valid XML: the picker parses its sprite with DOMParser using the
+ * image/svg+xml mode, and a non closing shape breaks the whole sprite.
+ *
+ * @since 1.9.1
+ *
+ * @param string $markup Sanitized shape markup.
+ * @return string Markup with self closing shapes.
+ */
+function mudrava_lucide_field_svg_self_close( string $markup ): string {
+	$void = '/<(circle|ellipse|line|path|polygon|polyline|rect)\b([^>]*?)(?<!\/)>/';
+
+	$fixed = preg_replace( $void, '<$1$2/>', $markup );
+
+	return null === $fixed ? $markup : $fixed;
+}
+
 function mudrava_lucide_field_sanitize_custom_svg( string $raw ): ?array {
 	if ( '' === $raw || strlen( $raw ) > MUDRAVA_LUCIDE_FIELD_MAX_UPLOAD_BYTES ) {
 		return null;
@@ -1568,7 +1590,7 @@ function mudrava_lucide_field_sanitize_custom_svg( string $raw ): ?array {
 		}
 	}
 
-	$inner = wp_kses( $inner, mudrava_lucide_field_allowed_svg_children() );
+	$inner = mudrava_lucide_field_svg_self_close( wp_kses( $inner, mudrava_lucide_field_allowed_svg_children() ) );
 
 	if ( '' === trim( $inner ) ) {
 		return null;
@@ -1636,7 +1658,10 @@ function mudrava_lucide_field_get_custom_icon_markup( string $name ): string {
 		$body = $matches[1];
 	}
 
-	$inner = wp_kses( $body, mudrava_lucide_field_allowed_svg_children() );
+	// Иконки, сохранённые до WordPress 7.2, лежат в файлах с уже потерянным
+	// самозакрытием, поэтому нормализуем разметку и до kses, и после него.
+	$body  = mudrava_lucide_field_svg_self_close( $body );
+	$inner = mudrava_lucide_field_svg_self_close( wp_kses( $body, mudrava_lucide_field_allowed_svg_children() ) );
 
 	if ( '' === trim( $inner ) ) {
 		return '';

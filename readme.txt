@@ -2,9 +2,9 @@
 Contributors: mudrava
 Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
-Tested up to: 7.1.5
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -186,6 +186,17 @@ This plugin does not use cookies.
 This plugin does not integrate with or send data to any third-party services.
 
 == Changelog ==
+
+= 1.9.1 - 2026-12-10 =
+
+### Fixed
+
+- WordPress 7.2 compatibility for custom icons: `wp_kses()` in 7.2 serializes empty SVG shape elements without the closing solidus, so a stored icon such as `<path d="M1 1h8"/>` came back as `<path d="M1 1h8">`. The picker builds its sprite with `DOMParser` in `image/svg+xml` mode, which rejects that as invalid XML, so the custom-icon sprite and its previews disappeared on 7.2 sites. Shape elements (`circle`, `ellipse`, `line`, `path`, `polygon`, `polyline`, `rect`) are restored to self-closing form after sanitization, keeping both the stored icon file and the markup sent to the picker valid XML. Icons stored before 7.2 are normalized on read as well.
+
+### Changed
+
+- Tested up to WordPress 7.2.
+- Bundled icon library pointer advanced to `lucide-static` 1.89.0. The shipped sprite and data are byte-identical to 1.88.0: the only upstream change re-serialized arc flags in `camcorder` and `camcorder-off`, which the minifier normalizes. No new icons, no renames, no alias changes.
 
 = 1.9.0 - 2026-12-07 =
 
