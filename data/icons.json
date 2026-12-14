@@ -3884,6 +3884,19 @@
     "forelimb",
     "curled"
   ],
+  "big-wave": [
+    "tsunami",
+    "water",
+    "sea",
+    "ocean",
+    "surf",
+    "swell",
+    "tide",
+    "coast",
+    "flood",
+    "disaster",
+    "hazard"
+  ],
   "binary": [
     "digit",
     "number",
@@ -19522,6 +19535,23 @@
     "property",
     "automation"
   ],
+  "house-crack-ground": [
+    "home",
+    "living",
+    "building",
+    "residence",
+    "architecture",
+    "homepage",
+    "earthquake",
+    "quake",
+    "seismic",
+    "tremor",
+    "disaster",
+    "hazard",
+    "damage",
+    "fracture",
+    "insurance"
+  ],
   "house-heart": [
     "home",
     "living",
@@ -25018,12 +25048,48 @@
   "mountain": [
     "climb",
     "hike",
-    "rock"
+    "rock",
+    "peak",
+    "summit",
+    "terrain",
+    "elevation",
+    "altitude",
+    "landscape",
+    "outdoors",
+    "wilderness",
+    "hiking",
+    "trekking",
+    "mountaineering",
+    "alpine",
+    "ridge",
+    "cliff"
   ],
   "mountain-snow": [
-    "alpine",
     "climb",
-    "snow"
+    "hike",
+    "rock",
+    "peak",
+    "summit",
+    "terrain",
+    "elevation",
+    "altitude",
+    "landscape",
+    "outdoors",
+    "wilderness",
+    "hiking",
+    "trekking",
+    "mountaineering",
+    "alpine",
+    "ridge",
+    "cliff",
+    "winter",
+    "ice",
+    "glacier",
+    "ski",
+    "skiing",
+    "snowboarding",
+    "resort",
+    "cold"
   ],
   "mouse": [
     "device",
@@ -40597,6 +40663,18 @@
     "reel",
     "recording",
     "audio"
+  ],
+  "volcano": [
+    "eruption",
+    "lava",
+    "magma",
+    "ash",
+    "crater",
+    "mountain",
+    "geology",
+    "disaster",
+    "hazard",
+    "nature"
   ],
   "volleyball": [
     "beach",

@@ -4,7 +4,7 @@ Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Stable tag: 1.10.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ A professional ACF custom field type for selecting Lucide icons and Simple Icons
 
 = Features =
 
-* **Visual Icon Picker** - Browse and select from 2,181 Lucide icons and 3,477 brand logos
+* **Visual Icon Picker** - Browse and select from 2,184 Lucide icons and 3,478 brand logos
 * **Brand Icons** - Brand logos use Simple Icons values such as `simple:facebook`
 * **Custom Icon Library** - Upload your own SVG icons under Settings, sanitized on upload and addressable as `custom:<name>`
 * **Shortcode & Helper** - `[lucide_icon]` shortcode plus `mudrava_get_lucide_icon()` helper for templates
@@ -186,6 +186,16 @@ This plugin does not use cookies.
 This plugin does not integrate with or send data to any third-party services.
 
 == Changelog ==
+
+= 1.10.0 - 2026-12-14 =
+
+### Added
+
+- Updated bundled assets to `lucide-static` `1.91.0` (2184 Lucide symbols; 3 new icons: `big-wave`, `house-crack-ground`, `volcano`) and `simple-icons` `16.41.0` (3478 brand logos; 1 new: Turbopack).
+
+### Changed
+
+- Upstream artwork refresh: `mountain` and `mountain-snow` (lucide-static) and `apache` (simple-icons) were redrawn upstream. No renames, no alias changes.
 
 = 1.9.1 - 2026-12-10 =
 

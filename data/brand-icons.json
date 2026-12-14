@@ -1181,7 +1181,7 @@
     "simple-icons",
     "apache",
     "Apache",
-    "#D22128"
+    "#7C297D"
   ],
   "apacheairflow": [
     "brand",
@@ -23765,7 +23765,7 @@
     "simple-icons",
     "tcs",
     "Tata Consultancy Services",
-    "#EE3984"
+    "#000000"
   ],
   "teal": [
     "brand",
@@ -25014,6 +25014,14 @@
     "turbo",
     "Turbo",
     "#5CD8E5"
+  ],
+  "turbopack": [
+    "brand",
+    "logo",
+    "simple-icons",
+    "turbopack",
+    "Turbopack",
+    "#FF1E56"
   ],
   "turborepo": [
     "brand",
