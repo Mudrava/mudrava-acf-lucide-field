@@ -14,7 +14,7 @@ test.use({ storageState: AUTH_FILE });
 
 const IDS = JSON.parse(fs.readFileSync(path.join(__dirname, '.auth', 'ids.json'), 'utf8'));
 
-const SITE = process.env.WP_SITE_PATH || '/var/folders/8l/qy_hbfsx1lxc2_2_rkn33mzw0000gn/T/opencode/wp-site';
+const SITE = process.env.WP_SITE_PATH || path.resolve(process.cwd(), 'tests/.stand/wp');
 const WP_BIN = process.env.WP_BIN || 'wp';
 
 const editUrl = (id) => `/wp-admin/post.php?post=${id}&action=edit`;
@@ -109,6 +109,7 @@ test.describe('custom icons', () => {
 		await page.goto(ICONS_PAGE);
 
 		await expect(page.locator('h1')).toContainText('Custom Icons');
+		await expect(page.locator('p').filter({ hasText: 'Accepted format' })).toContainText('SVG with an <svg> root');
 
 	});
 
@@ -156,6 +157,7 @@ test.describe('custom icons', () => {
 		const cls = await tile.locator('svg').getAttribute('class');
 
 		expect(cls).toContain('--custom');
+		await expect(tile.locator('svg')).toHaveAttribute('viewBox', '0 0 48 48');
 
 		await expect(tile.locator('svg')).toHaveCSS('stroke', /rgb|none/);
 		await expect(page.locator('#mudrava-lucide-sprite-custom')).toHaveCount(1);
@@ -229,6 +231,20 @@ test.describe('custom icons', () => {
 		await page.goto(ICONS_PAGE);
 	});
 
+	test('unknown prefix is rejected consistently by the picker', async ({ page }) => {
+		await upload(page, GOOD_SVG, 'parser-test');
+
+		await expect(page.locator('.notice-success, .updated')).toContainText('was added to the library', { timeout: 20000 });
+
+		execFileSync(WP_BIN, ['eval', `update_post_meta(${IDS.rocket}, "icon", "parser:test");`, '--path=' + SITE], { stdio: 'pipe' });
+
+		await page.goto(editUrl(IDS.rocket));
+
+		const picker = page.locator('.mudrava-lucide-picker').first();
+
+		await expect(picker.locator('.mudrava-lucide-selected')).toHaveClass(/is-unknown/);
+	});
+
 	test('rejected upload leaves no trace', async ({ page }) => {
 		const nonce = await grabNonce(page);
 
@@ -262,7 +278,7 @@ test.describe('custom icons', () => {
 
 		const adminNonce = await page.locator('input[name="mudrava_lucide_upload_nonce"]').first().inputValue();
 
-		for (const name of ['zeta-test', 'ghost-test-icon', 'evil-test-icon']) {
+		for (const name of ['zeta-test', 'ghost-test-icon', 'evil-test-icon', 'parser-test']) {
 			await deleteIcon(page, name, adminNonce);
 		}
 

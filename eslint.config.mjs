@@ -2,7 +2,7 @@ import globals from 'globals';
 
 export default [
 	{
-		ignores: ['vendor/**', 'node_modules/**', 'data/**', 'assets/*.svg'],
+		ignores: ['vendor/**', 'node_modules/**', 'data/**', 'assets/*.svg', 'tests/.stand/**'],
 	},
 	{
 		files: ['assets/js/**/*.js'],
@@ -28,7 +28,7 @@ export default [
 		},
 	},
 	{
-		files: ['scripts/**/*.mjs', 'tests/e2e/**/*.{js,mjs}', 'playwright.config.mjs'],
+		files: ['scripts/**/*.mjs', 'tests/e2e/**/*.{js,mjs}', 'tests/e2e-pro/**/*.{js,mjs}', 'playwright.config.mjs', 'playwright.pro.config.mjs'],
 		languageOptions: {
 			ecmaVersion: 2022,
 			sourceType: 'module',

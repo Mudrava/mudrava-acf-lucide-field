@@ -12,6 +12,7 @@
             <file>tests/php/test-plugin-functions.php</file>
             <file>tests/php/test-field-class.php</file>
             <file>tests/php/test-custom-icons.php</file>
+            <file>tests/php/test-generated-data.php</file>
         </testsuite>
     </testsuites>
     <coverage>

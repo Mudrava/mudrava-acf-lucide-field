@@ -22,7 +22,7 @@ Mudrava Icon Field for ACF with Lucide adds a new field type to Advanced Custom 
 - **Visual Icon Picker** - Browse and select from 2,184 Lucide icons and 3,478 brand logos
 - **Brand Icons** - Brand logos use Simple Icons values such as `simple:facebook`
 - **Smart Search** - Filter icons by name or build-time search tags instantly
-- **Performant** - Lazy icon catalog over a local REST endpoint, byte-offset sprite lookups (no full-file scans), inline frontend SVG output, paginated grid (100 icons per page)
+- **Performant** - Lazy icon catalog and bounded admin symbol batches over local REST endpoints, byte-offset frontend sprite lookups, inline SVG output, paginated grid (100 icons per page)
 - **No External Requests** - Lucide and Simple Icons assets are bundled locally
 - **Native ACF Look** - Seamlessly integrates with ACF's design language
 - **Responsive** - Works on all screen sizes
@@ -31,7 +31,7 @@ Mudrava Icon Field for ACF with Lucide adds a new field type to Advanced Custom 
 
 ## Requirements
 
-- WordPress 6.0 or higher (tested up to WordPress 7.1.5)
+- WordPress 6.0 or higher (tested up to WordPress 7.2)
 - PHP 7.4 or higher
 - ACF 6.0 or higher
 
@@ -241,7 +241,7 @@ Yes. The field type works with Advanced Custom Fields 6.0 or higher. It also wor
 
 ### Are the icons bundled with the plugin?
 
-Yes. Lucide `1.38.0` (`lucide-static`) and Simple Icons `16.29.0` sprite files are bundled locally for optimal performance. No external CDN requests are made.
+Yes. Lucide `1.91.0` (`lucide-static`) and Simple Icons `16.41.0` sprite files are bundled locally for optimal performance. No external CDN requests are made.
 
 ### How often is the icon library updated?
 

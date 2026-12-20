@@ -1,6 +1,6 @@
 {
     "name": "mudrava-acf-lucide-field",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "private": true,
     "description": "Build and test tooling for the Mudrava Icon Field for ACF with Lucide plugin.",
     "license": "GPL-2.0-or-later",
@@ -9,6 +9,7 @@
         "check:assets": "node scripts/minify-assets.mjs --check && php scripts/build-assets.php --check",
         "lint:js": "eslint .",
         "test:e2e": "playwright test",
+        "test:e2e:pro": "playwright test --config=playwright.pro.config.mjs",
         "test:php": "vendor/bin/phpunit",
         "check:upstream": "node scripts/check-upstream.mjs"
     },

@@ -44,8 +44,10 @@ test.describe('frontend rendering', () => {
 
 	test('REST catalog requires auth', async ({ request }) => {
 		const anon = await request.get('/wp-json/mudrava-lucide/v1/icons');
+		const anonSymbols = await request.get('/wp-json/mudrava-lucide/v1/icons/symbols?source=lucide&names=rocket');
 
 		expect(anon.status()).toBe(401);
+		expect(anonSymbols.status()).toBe(401);
 	});
 });
 
@@ -72,6 +74,16 @@ test.describe('admin catalog', () => {
 		expect(body.compatAliases.smile).toBeTruthy();
 		expect(body.lucide.spriteUrl).toBeTruthy();
 		expect(body.allowedElements.length).toBeGreaterThan(0);
+
+		const batchResponse = await request.get(`${base}/wp-json/mudrava-lucide/v1/icons/symbols?source=lucide&names=rocket,arrow-left`, {
+			headers: { 'X-WP-Nonce': nonce },
+		});
+		const batch = await batchResponse.json();
+
+		expect(batchResponse.status()).toBe(200);
+		expect(batch.symbols.rocket.id).toBe('rocket');
+		expect(batch.symbols.rocket.inner).toContain('<path');
+		expect(batch.symbols.rocket.viewBox).toBe('0 0 24 24');
 	});
 
 	test('sprite assets serve with correct headers', async ({ page }) => {

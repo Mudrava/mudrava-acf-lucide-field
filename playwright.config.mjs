@@ -12,7 +12,6 @@ export default defineConfig({
 	use: {
 		baseURL: BASE,
 		browserName: 'chromium',
-		channel: 'chrome',
 		viewport: { width: 1440, height: 900 },
 	},
 	globalSetup: './tests/e2e/global-setup.mjs',

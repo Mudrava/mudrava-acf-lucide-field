@@ -66,6 +66,20 @@ function verifyIntegrity(tgz, integrity) {
 }
 
 function extract(tgz, dest) {
+    const listing = execFileSync('tar', ['tzf', tgz], { encoding: 'utf8' });
+
+    for (const entry of listing.split('\n')) {
+        const normalized = entry.replace(/\\/g, '/');
+
+        if (!normalized) {
+            continue;
+        }
+
+        if (normalized.startsWith('/') || normalized.split('/').includes('..')) {
+            throw new Error(`unsafe tar entry '${entry}'`);
+        }
+    }
+
     execFileSync('tar', ['xzf', tgz, '-C', dest], { stdio: 'inherit' });
 
     return path.join(dest, 'package');
@@ -90,6 +104,10 @@ function serializeNodes(nodes) {
                 .map(([name, value]) => {
                     if (!allowedAttributes.has(name)) {
                         throw new Error(`attribute '${name}' not whitelisted`);
+                    }
+
+                    if (/(?:url\s*\(|expression\s*\(|javascript\s*:|vbscript\s*:|data\s*:|@import|behavior\s*:|-moz-binding)/i.test(String(value))) {
+                        throw new Error(`attribute '${name}' has an unsafe value`);
                     }
 
                     return `${name}="${escapeXml(value)}"`;
@@ -202,6 +220,14 @@ try {
         seenSlugs.add(slug);
 
         const svg = readFileSync(path.join(simple, 'icons', `${rawSlug}.svg`), 'utf8');
+        const dangerousMarkup = /<(?:script|style|image|foreignobject|use|animate|set|handler|listener|iframe|object|embed)\b/i.test(svg)
+            || /\son[a-z]+\s*=/i.test(svg)
+            || /\b(?:href|src)\s*=/i.test(svg)
+            || /url\s*\(/i.test(svg);
+
+        if (dangerousMarkup) {
+            throw new Error(`brand icon '${slug}': dangerous SVG markup`);
+        }
 
         // Simple Icons SVGs wrap shapes in a root <svg> and carry a <title>
         // for accessibility; the sprite symbol provides its own semantics,

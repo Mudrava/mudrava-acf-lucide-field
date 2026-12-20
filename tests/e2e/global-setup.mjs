@@ -11,7 +11,7 @@ const AUTH_FILE = path.join(AUTH_DIR, 'admin.json');
 const IDS_FILE = path.join(AUTH_DIR, 'ids.json');
 
 async function resolveIds(page) {
-	const slugs = ['e2e-rocket', 'e2e-unknown', 'e2e-strict-unknown'];
+	const slugs = ['e2e-rocket', 'e2e-unknown', 'e2e-strict-unknown', 'e2e-pro-layouts'];
 	const ids = {};
 
 	for (const slug of slugs) {
@@ -35,30 +35,50 @@ async function resolveIds(page) {
 		rocket: ids['e2e-rocket'],
 		unknown: ids['e2e-unknown'],
 		strict: ids['e2e-strict-unknown'],
+		pro: ids['e2e-pro-layouts'],
 	};
 }
 
 export default async () => {
-	const browser = await chromium.launch({ channel: 'chrome' });
-	const context = await browser.newContext({ baseURL: BASE });
-	const page = await context.newPage();
+	const browser = await chromium.launch();
 
-	await page.goto('/wp-login.php');
-	await page.fill('#user_login', process.env.WP_ADMIN_USER || 'admin');
-	await page.fill('#user_pass', process.env.WP_ADMIN_PASS || 'adminpass123');
-	await page.click('#wp-submit');
-	await page.waitForURL('**/wp-admin/**');
+	try {
+		const context = await browser.newContext({ baseURL: BASE });
+		const page = await context.newPage();
 
-	await page.goto('/wp-admin/post.php?post=1&action=edit');
-	await page.waitForFunction(() => Boolean(window.wpApiSettings));
+		await page.goto('/wp-login.php');
 
-	const ids = await resolveIds(page);
+		const username = process.env.WP_ADMIN_USER || 'admin';
+		const password = process.env.WP_ADMIN_PASS || 'adminpass123';
 
-	fs.mkdirSync(AUTH_DIR, { recursive: true });
-	fs.writeFileSync(IDS_FILE, JSON.stringify(ids));
-	await context.storageState({ path: AUTH_FILE });
+		await page.fill('#user_login', username);
+		await page.fill('#user_pass', password);
+		await page.waitForFunction(
+			({ expectedUser, expectedPass }) => {
+				const form = document.querySelector('#loginform');
+				const user = document.querySelector('#user_login');
+				const pass = document.querySelector('#user_pass');
 
-	resetFixtures(ids);
+				return form && user && pass && user.value === expectedUser && pass.value === expectedPass && form.checkValidity();
+			},
+			{ expectedUser: username, expectedPass: password }
+		);
+		await Promise.all([
+			page.waitForURL('**/wp-admin/**'),
+			page.click('#wp-submit'),
+		]);
 
-	await browser.close();
+		await page.goto('/wp-admin/post.php?post=1&action=edit');
+		await page.waitForFunction(() => Boolean(window.wpApiSettings));
+
+		const ids = await resolveIds(page);
+
+		fs.mkdirSync(AUTH_DIR, { recursive: true });
+		fs.writeFileSync(IDS_FILE, JSON.stringify(ids));
+		await context.storageState({ path: AUTH_FILE });
+
+		resetFixtures(ids);
+	} finally {
+		await browser.close();
+	}
 };

@@ -95,6 +95,84 @@ class CustomIconsTest extends TestCase
         $this->assertNull(mudrava_lucide_field_sanitize_custom_svg(''));
     }
 
+    public function testSanitizerSizeLimitCanBeDisabledForStoredMarkup(): void
+    {
+        $raw = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h8"/></svg>' . str_repeat(' ', MUDRAVA_LUCIDE_FIELD_MAX_UPLOAD_BYTES);
+
+        $this->assertNull(mudrava_lucide_field_sanitize_custom_svg($raw));
+        $this->assertNotNull(mudrava_lucide_field_sanitize_custom_svg($raw, false));
+    }
+
+    public function testSanitizerRemovesDangerousElementsAndPaintUrls(): void
+    {
+        $raw = '<svg xmlns="http://www.w3.org/2000/svg"><SCRIPT>alert(1)</SCRIPT>'
+            . '<foreignObject><path d="M0 0h8"/></foreignObject>'
+            . '<path d="M1 1h8" fill="url(https://evil.test/x)" stroke="url(javascript:alert(1))"/>'
+            . '<path d="M2 2h8" fill="hsl(120, 50%, 50%)"/>'
+            . '</svg>';
+
+        $clean = mudrava_lucide_field_sanitize_custom_svg($raw);
+
+        $this->assertNotNull($clean);
+        $this->assertStringNotContainsString('alert', $clean['markup']);
+        $this->assertStringNotContainsString('foreignObject', $clean['markup']);
+        $this->assertStringNotContainsString('url(', $clean['markup']);
+        $this->assertStringNotContainsString('javascript', $clean['markup']);
+        $this->assertStringContainsString('hsl(120, 50%, 50%)', $clean['markup']);
+        $this->assertStringNotContainsString('M0 0h8', $clean['markup']);
+        $this->assertSame(2, substr_count($clean['markup'], '<path'));
+    }
+
+    public function testStoredMarkupIsSanitizedAgainOnRead(): void
+    {
+        $raw = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+            . '<SCRIPT>alert(1)</SCRIPT><path d="M0 0h8" fill="url(https://evil.test/x)"/>'
+            . '</svg>';
+
+        $result = mudrava_lucide_field_store_custom_icon(
+            'legacy-danger',
+            $raw,
+            array('title' => 'Legacy danger', 'keywords' => array()),
+            '0 0 24 24'
+        );
+
+        $this->assertTrue($result);
+
+        $markup = mudrava_lucide_field_get_custom_icon_markup('legacy-danger');
+
+        $this->assertStringNotContainsString('alert', $markup);
+        $this->assertStringNotContainsString('url(', $markup);
+        $this->assertStringContainsString('<path', $markup);
+    }
+
+    public function testStoreRejectsInvalidNameAndMarkup(): void
+    {
+        $clean = mudrava_lucide_field_sanitize_custom_svg('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h8"/></svg>');
+
+        $this->assertNotNull($clean);
+
+        $invalid_name = mudrava_lucide_field_store_custom_icon(
+            '../outside-icon',
+            $clean['markup'],
+            array('title' => 'Outside', 'keywords' => array()),
+            $clean['viewBox']
+        );
+
+        $this->assertTrue(is_wp_error($invalid_name));
+        $this->assertSame('mudrava_lucide_write_failed', $invalid_name->get_error_code());
+        $this->assertFileDoesNotExist(mudrava_lucide_field_custom_icons_dir() . '/../outside-icon.svg');
+
+        $invalid_markup = mudrava_lucide_field_store_custom_icon(
+            'invalid-markup',
+            'not an svg',
+            array('title' => 'Invalid', 'keywords' => array()),
+            '0 0 24 24'
+        );
+
+        $this->assertTrue(is_wp_error($invalid_markup));
+        $this->assertFileDoesNotExist(mudrava_lucide_field_custom_icons_dir() . '/invalid-markup.svg');
+    }
+
     /**
      * Uploading stores files and the manifest; the picker payload follows.
      *

@@ -62,30 +62,37 @@
 
     function parseIconValue(value) {
         const rawValue = String(value || '').trim();
+        const empty = { source: '', name: '' };
 
-        if (!rawValue) {
-            return { source: '', name: '' };
+        if (!rawValue || /[<>"`]/.test(rawValue)) {
+            return empty;
         }
 
         let source = 'auto';
         let name = rawValue;
-        const matches = rawValue.match(/^([a-z]+):(.+)$/i);
 
-        if (matches) {
+        if (rawValue.indexOf(':') !== -1) {
+            const matches = rawValue.match(/^(lucide|simple|brand|custom):(.+)$/i);
+
+            if (!matches) {
+                return empty;
+            }
+
             source = matches[1].toLowerCase();
             name = matches[2];
+
+            if (source === 'brand') {
+                source = 'simple';
+            }
         }
 
-        if (source === 'brand') {
-            source = 'simple';
+        const normalizedName = normalizeToken(name);
+
+        if (!normalizedName) {
+            return empty;
         }
 
-        if (['auto', 'lucide', 'simple', 'custom'].indexOf(source) === -1) {
-            source = 'auto';
-            name = rawValue;
-        }
-
-        return { source: source, name: normalizeToken(name) };
+        return { source: source, name: normalizedName };
     }
 
     /**
@@ -208,6 +215,7 @@
 
             Object.keys(this.custom.icons || {}).forEach(function (iconName) {
                 const meta = self.custom.icons[iconName] || {};
+                const symbolMeta = (self.custom.symbols || {})[iconName] || {};
                 const tags = meta.keywords || [];
                 const label = meta.label || prettifyName(iconName);
                 const entry = {
@@ -216,6 +224,7 @@
                     label: label,
                     source: 'custom',
                     symbol: 'custom-' + iconName,
+                    viewBox: symbolMeta.viewBox || '0 0 24 24',
                     tags: tags,
                 };
 
@@ -278,9 +287,20 @@
     const Sprites = {
         containers: {},
         promises: {},
+        fallbackLoaded: {},
+        batchPromises: {},
+        symbolIndex: {
+            lucide: {},
+            simple: {},
+            custom: {},
+        },
 
         ensure: function (source) {
-            if (this.containers[source]) {
+            if (source === 'custom' && this.containers[source]) {
+                return Promise.resolve();
+            }
+
+            if (source !== 'custom' && this.fallbackLoaded[source] && this.containers[source]) {
                 return Promise.resolve();
             }
 
@@ -293,6 +313,7 @@
 
                 document.body.insertBefore(built, document.body.firstChild);
                 this.containers.custom = built;
+                this.indexContainer('custom', built);
 
                 return Promise.resolve();
             }
@@ -324,8 +345,14 @@
                         throw new Error('Sprite could not be parsed');
                     }
 
+                    if (self.containers[source] && self.containers[source].parentNode) {
+                        self.containers[source].remove();
+                    }
+
                     document.body.insertBefore(container, document.body.firstChild);
                     self.containers[source] = container;
+                    self.fallbackLoaded[source] = true;
+                    self.indexContainer(source, container);
                 })
                 .catch(function (error) {
                     self.promises[source] = null;
@@ -360,18 +387,195 @@
             return this.sanitizeSprite('<svg xmlns="http://www.w3.org/2000/svg">' + parts.join('') + '</svg>', 'custom');
         },
 
-        ensureAll: function () {
-            const self = this;
+        indexContainer: function (source, container) {
+            const index = this.symbolIndex[source] || (this.symbolIndex[source] = {});
 
-            return Promise.all([
-                this.ensure('lucide').catch(function () { /* preview falls back to text */ }),
-                this.ensure('simple').catch(function () { /* preview falls back to text */ }),
-                this.ensure('custom').catch(function () { /* no custom icons */ }),
-            ]).then(function () {
-                if (!self.containers.lucide && !self.containers.simple && !self.containers.custom) {
-                    return Promise.reject(new Error('No sprite available'));
+            Array.prototype.forEach.call(container.querySelectorAll('symbol'), function (symbol) {
+                if (symbol.id) {
+                    index[symbol.id] = true;
                 }
             });
+        },
+
+        hasSymbol: function (source, id) {
+            return Boolean(this.symbolIndex[source] && this.symbolIndex[source][id]);
+        },
+
+        ensureContainer: function (source) {
+            if (this.containers[source]) {
+                return this.containers[source];
+            }
+
+            const container = this.sanitizeSprite('<svg xmlns="http://www.w3.org/2000/svg"></svg>', source);
+
+            if (!container) {
+                return null;
+            }
+
+            this.containers[source] = container;
+
+            return container;
+        },
+
+        ensureBatch: function (source, entries) {
+            const self = this;
+            const prefix = source === 'simple' ? 'simple-' : '';
+            const names = [];
+
+            entries.forEach(function (entry) {
+                if (!entry || entry.source !== source || !entry.name) {
+                    return;
+                }
+
+                if (names.indexOf(entry.name) === -1 && !self.hasSymbol(source, prefix + entry.name)) {
+                    names.push(entry.name);
+                }
+            });
+
+            if (!names.length) {
+                return Promise.resolve();
+            }
+
+            const baseUrl = SETTINGS.symbolsUrl || String(SETTINGS.dataUrl || '').replace(/\/icons\/?$/, '/icons/symbols');
+
+            if (!baseUrl) {
+                return this.ensure(source);
+            }
+
+            const key = source + '|' + names.slice().sort().join(',');
+
+            if (this.batchPromises[key]) {
+                return this.batchPromises[key];
+            }
+
+            const headers = {};
+
+            if (SETTINGS.nonce) {
+                headers['X-WP-Nonce'] = SETTINGS.nonce;
+            }
+
+            const url = baseUrl + '?source=' + encodeURIComponent(source) + '&names=' + encodeURIComponent(names.join(','));
+            const request = fetch(url, {
+                credentials: 'same-origin',
+                headers: headers,
+            })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Symbol request failed: ' + response.status);
+                    }
+
+                    return response.json();
+                })
+                .then(function (data) {
+                    const container = self.ensureContainer(source);
+
+                    if (!container || !data || !data.symbols) {
+                        throw new Error('Symbol response is invalid');
+                    }
+
+                    const expected = {};
+                    const parts = [];
+                    let found = 0;
+
+                    names.forEach(function (name) {
+                        expected[name] = true;
+                    });
+
+                    Object.keys(data.symbols).forEach(function (name) {
+                        const symbol = data.symbols[name];
+
+                        if (!expected[name] || !symbol || typeof symbol.inner !== 'string' || !symbol.inner) {
+                            return;
+                        }
+
+                        const id = prefix + name;
+
+                        parts.push('<symbol id="' + escapeHtml(id) + '" viewBox="' + escapeHtml(String(symbol.viewBox || '0 0 24 24')) + '">' + symbol.inner + '</symbol>');
+                    });
+
+                    if (!parts.length) {
+                        throw new Error('No symbols returned');
+                    }
+
+                    const batch = self.sanitizeSprite('<svg xmlns="http://www.w3.org/2000/svg">' + parts.join('') + '</svg>', source);
+                    const svg = container.querySelector('svg');
+
+                    if (!batch || !svg) {
+                        throw new Error('Symbols could not be sanitized');
+                    }
+
+                    const batchSymbols = batch.querySelectorAll('symbol');
+
+                    names.forEach(function (name) {
+                        const id = prefix + name;
+
+                        if (self.hasSymbol(source, id)) {
+                            found += 1;
+                            return;
+                        }
+
+                        Array.prototype.forEach.call(batchSymbols, function (symbol) {
+                            if (symbol.id === id && !self.hasSymbol(source, id)) {
+                                svg.appendChild(symbol.cloneNode(true));
+                                self.symbolIndex[source][id] = true;
+                                found += 1;
+                            }
+                        });
+                    });
+
+                    if (found !== names.length) {
+                        throw new Error('One or more symbols are missing');
+                    }
+
+                    if (!container.parentNode) {
+                        document.body.insertBefore(container, document.body.firstChild);
+                    }
+                })
+                .catch(function () {
+                    return self.ensure(source);
+                });
+
+            this.batchPromises[key] = request;
+            request.then(function () {
+                delete self.batchPromises[key];
+            }, function () {
+                delete self.batchPromises[key];
+            });
+
+            return request;
+        },
+
+        ensureEntries: function (entries) {
+            const groups = {
+                lucide: [],
+                simple: [],
+                custom: [],
+            };
+            const promises = [];
+
+            (entries || []).forEach(function (entry) {
+                if (entry && Object.prototype.hasOwnProperty.call(groups, entry.source)) {
+                    groups[entry.source].push(entry);
+                }
+            });
+
+            Object.keys(groups).forEach(function (source) {
+                if (!groups[source].length) {
+                    return;
+                }
+
+                if (source === 'custom') {
+                    promises.push(this.ensure('custom'));
+                } else {
+                    promises.push(this.ensureBatch(source, groups[source]));
+                }
+            }, this);
+
+            return Promise.all(promises);
+        },
+
+        ensureEntry: function (entry) {
+            return entry ? this.ensureEntries([entry]) : Promise.resolve();
         },
 
         sanitizeSprite: function (markup, source) {
@@ -468,6 +672,8 @@
         searchTimer: null,
         loadedIcons: new Set(),
         activeIndex: -1,
+        previewRequest: 0,
+        openRequest: 0,
 
         events: {
             'click .mudrava-lucide-selected': 'onToggle',
@@ -485,6 +691,10 @@
 
         $selected: function () {
             return this.$('.mudrava-lucide-selected');
+        },
+
+        $selectedToggle: function () {
+            return this.$('.mudrava-lucide-selected-toggle');
         },
 
         $dropdown: function () {
@@ -520,6 +730,8 @@
             this.currentPage = 0;
             this.loadedIcons = new Set();
             this.activeIndex = -1;
+            this.previewRequest = 0;
+            this.openRequest = 0;
 
             this.updatePreview();
             this.bindScroll();
@@ -542,24 +754,27 @@
          */
         updatePreview: function () {
             const self = this;
+            const request = ++this.previewRequest;
             const value = this.$input().val();
+            const $preview = this.$('.mudrava-lucide-preview');
+            const $selected = this.$selected();
+
+            $selected.removeClass('is-unknown').removeAttr('title');
 
             if (!value) {
-                const $preview0 = this.$('.mudrava-lucide-preview');
-                const $selected0 = this.$selected();
-
-                $selected0.removeClass('is-unknown');
-                $preview0.html('<span class="mudrava-lucide-preview-empty">' + escapeHtml(SETTINGS.emptyLabel || 'No icon selected') + '</span>');
-                $selected0.find('.mudrava-lucide-clear').remove();
+                $preview.html('<span class="mudrava-lucide-preview-empty">' + escapeHtml(SETTINGS.emptyLabel || 'No icon selected') + '</span>');
+                $selected.find('.mudrava-lucide-clear').remove();
                 return;
             }
 
-            this.$selected().removeClass('is-unknown');
+            $preview.find('svg.mudrava-lucide-icon-svg').remove();
 
             Repository.ensure()
                 .then(function () {
-                    const $preview = self.$('.mudrava-lucide-preview');
-                    const $selected = self.$selected();
+                    if (request !== self.previewRequest || self.$input().val() !== value) {
+                        return;
+                    }
+
                     const entry = Repository.resolveEntry(value);
                     const label = entry ? entry.label : value;
                     const $label = $preview.find('.mudrava-lucide-preview-name');
@@ -577,7 +792,11 @@
                         return null;
                     }
 
-                    return Sprites.ensure(entry.source).then(function () {
+                    return Sprites.ensureEntry(entry).then(function () {
+                        if (request !== self.previewRequest || self.$input().val() !== value) {
+                            return;
+                        }
+
                         const svg = self.createIconSvg(entry, 24);
                         const $svg = $preview.find('svg.mudrava-lucide-icon-svg');
 
@@ -589,8 +808,13 @@
                     });
                 })
                 .catch(function () {
-                    const $preview = self.$('.mudrava-lucide-preview');
+                    if (request !== self.previewRequest || self.$input().val() !== value) {
+                        return;
+                    }
+
                     const $label = $preview.find('.mudrava-lucide-preview-name');
+
+                    $preview.find('svg.mudrava-lucide-icon-svg').remove();
 
                     if (!$label.length) {
                         $preview.html('<span class="mudrava-lucide-preview-name">' + escapeHtml(value) + '</span>');
@@ -607,15 +831,16 @@
                 return '';
             }
 
-            const safeSize = parseInt(size, 10) || 24;
+            const safeSize = Math.max(1, parseInt(size, 10) || 24);
             const safeSymbol = escapeHtml(entry.symbol);
+            const safeViewBox = escapeHtml(String(entry.viewBox || '0 0 24 24'));
             const brand = entry.source === 'simple';
             const custom = entry.source === 'custom';
             const variant = custom ? 'custom' : ( brand ? 'brand' : 'lucide' );
             const paint = custom ? '' : ' fill="' + ( brand ? 'currentColor' : 'none' ) + '" stroke="' + ( brand ? 'none' : 'currentColor' ) + '"';
             const geometry = brand || custom ? '' : ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
-            return '<svg class="mudrava-lucide-icon-svg mudrava-lucide-icon-svg--' + variant + '" xmlns="http://www.w3.org/2000/svg" width="' + safeSize + '" height="' + safeSize + '" viewBox="0 0 24 24"' + paint + geometry + ' aria-hidden="true" focusable="false"><use href="#' + safeSymbol + '"></use></svg>';
+            return '<svg class="mudrava-lucide-icon-svg mudrava-lucide-icon-svg--' + variant + '" xmlns="http://www.w3.org/2000/svg" width="' + safeSize + '" height="' + safeSize + '" viewBox="' + safeViewBox + '"' + paint + geometry + ' aria-hidden="true" focusable="false"><use href="#' + safeSymbol + '"></use></svg>';
         },
 
         showClearButton: function () {
@@ -734,9 +959,13 @@
             });
 
             $grid.append(fragment);
+            Sprites.ensureEntries(iconsToRender).catch(function () { /* text labels remain usable */ });
         },
 
         renderIcons: function () {
+            const hasSearch = String(this.$search().val() || '').trim().length > 0;
+
+            this.$grid().toggleClass('has-search', hasSearch);
             this.currentPage = 0;
             this.loadedIcons.clear();
             this.activeIndex = this.filteredIcons.length ? 0 : -1;
@@ -846,39 +1075,59 @@
         openDropdown: function () {
             const self = this;
 
+            if (this.isOpen()) {
+                this.$search().trigger('focus');
+                return;
+            }
+
+            const request = ++this.openRequest;
+
             OPEN_FIELDS.add(this);
+            this.$control().addClass('is-open');
+            this.$selected().attr('aria-expanded', 'true');
+            this.$selectedToggle().attr('aria-expanded', 'true');
+            this.$search().val('').attr('aria-expanded', 'true');
+            this.$grid().addClass('is-loading').empty();
+            this.$noResults().hide();
+            this.searchQuery = '';
 
             Repository.ensure()
                 .then(function () {
-                    self.$control().addClass('is-open');
-                    self.$selected().attr('aria-expanded', 'true');
-                    self.$search().val('').attr('aria-expanded', 'true');
-                    self.searchQuery = '';
+                    if (request !== self.openRequest || !self.isOpen()) {
+                        return;
+                    }
+
+                    self.$grid().removeClass('is-loading');
                     self.filteredIcons = Repository.entries.slice();
                     self.renderIcons();
 
-                    Sprites.ensureAll().then(function () {
-                        if (self.activeIndex >= 0) {
-                            self.setActive(self.activeIndex, true);
-                        }
-                    }).catch(function () { /* icons stay as placeholders until a sprite loads */ });
-
                     setTimeout(function () {
+                        if (request !== self.openRequest || !self.isOpen()) {
+                            return;
+                        }
+
                         self.$search().trigger('focus');
                         self.scrollToSelected();
                     }, 50);
                 })
                 .catch(function () {
-                    OPEN_FIELDS.delete(self);
+                    if (request !== self.openRequest) {
+                        return;
+                    }
+
+                    self.closeDropdown();
                     self.$noResults().show();
                 });
         },
 
         closeDropdown: function () {
+            this.openRequest += 1;
             OPEN_FIELDS.delete(this);
             this.$control().removeClass('is-open');
             this.$selected().attr('aria-expanded', 'false');
+            this.$selectedToggle().attr('aria-expanded', 'false');
             this.$search().attr('aria-expanded', 'false');
+            this.$grid().removeClass('is-loading');
         },
 
         isOpen: function () {
@@ -927,21 +1176,8 @@
         },
 
         onSearchFocus: function () {
-            const self = this;
-
             if (!this.isOpen()) {
-                OPEN_FIELDS.add(this);
-
-                Repository.ensure().then(function () {
-                    self.$control().addClass('is-open');
-                    self.$selected().attr('aria-expanded', 'true');
-                    self.$search().attr('aria-expanded', 'true');
-                    self.filteredIcons = Repository.entries.slice();
-                    self.renderIcons();
-                    Sprites.ensureAll().catch(function () { /* placeholders remain until sprite loads */ });
-                }).catch(function () {
-                    OPEN_FIELDS.delete(self);
-                });
+                this.openDropdown();
             }
         },
 
@@ -957,6 +1193,7 @@
         selectOption: function (value) {
             const $input = this.$input();
             const current = $input.val();
+            const wasOpen = this.isOpen();
 
             if (current !== value) {
                 $input.val(value).trigger('change');
@@ -974,6 +1211,10 @@
             this.updatePreview();
             this.closeDropdown();
 
+            if (wasOpen) {
+                this.$selectedToggle().trigger('focus');
+            }
+
             if (value) {
                 const entry = Repository.resolveEntry(value);
                 const label = entry ? entry.label : value;
@@ -987,14 +1228,7 @@
         onClear: function (e) {
             e.preventDefault();
             e.stopPropagation();
-
-            const $input = this.$input();
-
-            $input.val('').trigger('change');
-            acf.doAction('change', $input);
-
-            this.updatePreview();
-            this.announce(SETTINGS.emptyLabel || '');
+            this.selectOption('');
         },
 
         onSearch: function (e) {
@@ -1022,7 +1256,7 @@
 
             if (e.key === 'Escape') {
                 this.closeDropdown();
-                this.$selected().trigger('focus');
+                this.$selectedToggle().trigger('focus');
                 return;
             }
 
@@ -1080,6 +1314,8 @@
         },
 
         remove: function () {
+            this.previewRequest += 1;
+            this.openRequest += 1;
             OPEN_FIELDS.delete(this);
             this.$gridWrap().off('scroll.mudravaLucide');
 

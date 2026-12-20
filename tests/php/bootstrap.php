@@ -306,6 +306,28 @@ function load_plugin_textdomain($domain, $deprecated = false, $plugin_rel_path =
     return true;
 }
 
+class WP_Error // phpcs:ignore
+{
+    public $code;
+    public $message;
+
+    public function __construct($code = '', $message = '')
+    {
+        $this->code = $code;
+        $this->message = $message;
+    }
+
+    public function get_error_code()
+    {
+        return $this->code;
+    }
+
+    public function get_error_message()
+    {
+        return $this->message;
+    }
+}
+
 class WP_REST_Response // phpcs:ignore
 {
     public $data;

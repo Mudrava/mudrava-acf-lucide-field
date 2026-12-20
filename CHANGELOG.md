@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-21
+
+### Added
+
+- Added bounded admin symbol batches with a full sprite fallback.
+- Added Docker WordPress test infrastructure and ACF Pro repeater and flexible content coverage.
+
+### Fixed
+
+- Fixed custom icon viewBox, search labels, async picker state and accessible toggle and clear controls.
+- Hardened custom SVG sanitization, storage validation and request input handling.
+- Improved build asset validation and removed unsafe batch translation scripts.
+
+### Tested
+
+- WordPress 6.0 and 6.8, PHP 7.4 and 8.3, ACF 6.8 free and ACF Pro 6.8.12.
+- PHPUnit 57 tests, 263 assertions; Playwright 20 default tests and 3 Pro tests.
+- Compatibility probe against 1.10.0 confirmed identical bundled rendering, aliases and valid custom icon output.
+
 ## [1.10.0] - 2026-12-14
 
 ### Added

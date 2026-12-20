@@ -1,6 +1,6 @@
 # Accessibility statement
 
-Last reviewed: 2026-10-08.
+Last reviewed: 2026-12-20.
 
 The icon picker is the one interactive surface of this plugin, and it is built
 to be operable without a mouse.

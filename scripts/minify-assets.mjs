@@ -42,6 +42,7 @@ const plugins = [
 ];
 
 const countSymbols = (svg) => (svg.match(/<symbol\b/g) || []).length;
+const symbolIds = (svg) => Array.from(svg.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g), (match) => match[1]).sort();
 
 const targets = ['assets/sprite.svg', 'assets/brand-sprite.svg'];
 const check = process.argv.includes('--check');
@@ -77,6 +78,15 @@ for (const target of targets) {
 
     if (sourceSymbols !== outputSymbols) {
         process.stdout.write(`ABORT: minification would change the symbol count of ${target} (${sourceSymbols} -> ${outputSymbols}).\n`);
+        process.exitCode = 1;
+        break;
+    }
+
+    const sourceIds = symbolIds(source);
+    const outputIds = symbolIds(data);
+
+    if (JSON.stringify(sourceIds) !== JSON.stringify(outputIds)) {
+        process.stdout.write(`ABORT: minification would change symbol ids in ${target}.\n`);
         process.exitCode = 1;
         break;
     }

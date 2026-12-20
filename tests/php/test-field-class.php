@@ -172,6 +172,30 @@ class FieldClassTest extends TestCase
         $this->assertSame(array('Icon'), $invalid);
     }
 
+    public function testNonScalarValuesAreHandledSafely(): void
+    {
+        $field = $this->make_field();
+
+        $this->assertSame('', $this->field->load_value(array('rocket'), 1, $field));
+        $this->assertSame('', $this->field->update_value(array('rocket'), 1, $field));
+        $this->assertSame('', $this->field->format_value(array('rocket'), 1, $field));
+        $this->assertIsString($this->field->validate_value(true, array('rocket'), $field, 'input'));
+
+        ob_start();
+        $this->field->render_field($this->make_field(array('value' => array('rocket'))));
+        $html = (string) ob_get_clean();
+
+        $this->assertStringNotContainsString('Array', $html);
+        $this->assertStringContainsString('value=""', $html);
+    }
+
+    public function testValidatePreservesExistingInvalidFlagForKnownValue(): void
+    {
+        $field = $this->make_field();
+
+        $this->assertFalse($this->field->validate_value(false, 'rocket', $field, 'input'));
+    }
+
     public function testEnqueueGuardRunsOnceAndConfigIsJsonEncoded(): void
     {
         $this->field->input_admin_enqueue_scripts();
@@ -187,6 +211,7 @@ class FieldClassTest extends TestCase
 
         $this->assertIsArray($payload);
         $this->assertArrayHasKey('dataUrl', $payload);
+        $this->assertArrayHasKey('symbolsUrl', $payload);
         $this->assertArrayHasKey('nonce', $payload);
         $this->assertStringContainsString('wp-json', $payload['dataUrl']);
     }

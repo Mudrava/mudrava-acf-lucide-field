@@ -233,6 +233,81 @@ class PluginFunctionsTest extends TestCase
         $this->assertStringNotContainsString('<script', (string) $encoded);
     }
 
+    public function testRestSymbolBatchReturnsSanitizedSymbols(): void
+    {
+        $request = new class(array('source' => 'lucide', 'names' => 'rocket,arrow-left')) {
+            private $params;
+
+            public function __construct(array $params)
+            {
+                $this->params = $params;
+            }
+
+            public function get_param($key)
+            {
+                return isset($this->params[$key]) ? $this->params[$key] : null;
+            }
+        };
+
+        $response = mudrava_lucide_field_rest_symbols($request);
+        $data = $response->get_data();
+
+        $symbols = (array) $data['symbols'];
+
+        $this->assertSame(200, $response->get_status());
+        $this->assertSame('lucide', $data['source']);
+        $this->assertArrayHasKey('rocket', $symbols);
+        $this->assertArrayHasKey('arrow-left', $symbols);
+        $this->assertSame('rocket', $symbols['rocket']['id']);
+        $this->assertSame('0 0 24 24', $symbols['rocket']['viewBox']);
+        $this->assertStringContainsString('<path', $symbols['rocket']['inner']);
+        $this->assertStringNotContainsString('<script', $symbols['rocket']['inner']);
+    }
+
+    public function testRestSymbolBatchRejectsInvalidSource(): void
+    {
+        $request = new class(array('source' => 'custom', 'names' => 'rocket')) {
+            private $params;
+
+            public function __construct(array $params)
+            {
+                $this->params = $params;
+            }
+
+            public function get_param($key)
+            {
+                return isset($this->params[$key]) ? $this->params[$key] : null;
+            }
+        };
+
+        $response = mudrava_lucide_field_rest_symbols($request);
+
+        $this->assertSame(400, $response->get_status());
+        $this->assertSame('invalid_source', $response->get_data()['error']);
+    }
+
+    public function testRestSymbolBatchRejectsTooManyNames(): void
+    {
+        $request = new class(array('source' => 'lucide', 'names' => implode(',', range(1, 101)))) {
+            private $params;
+
+            public function __construct(array $params)
+            {
+                $this->params = $params;
+            }
+
+            public function get_param($key)
+            {
+                return isset($this->params[$key]) ? $this->params[$key] : null;
+            }
+        };
+
+        $response = mudrava_lucide_field_rest_symbols($request);
+
+        $this->assertSame(400, $response->get_status());
+        $this->assertSame('invalid_names', $response->get_data()['error']);
+    }
+
     public function testRestPermissionRequiresLoggedInUser(): void
     {
         $GLOBALS['mudrava_test_logged_in'] = true;
@@ -246,12 +321,14 @@ class PluginFunctionsTest extends TestCase
 
     public function testPluginLinksUseEscapedUrls(): void
     {
-        $links = mudrava_lucide_field_plugin_links(array(), 'mudrava-acf-lucide-field/mudrava-acf-lucide-field.php');
+        $plugin_file = plugin_basename(MUDRAVA_LUCIDE_FIELD_PATH . 'mudrava-acf-lucide-field.php');
+        $links = mudrava_lucide_field_plugin_links(array('Existing'), $plugin_file);
 
         $joined = implode(' ', $links);
 
         $this->assertStringNotContainsString('plugins.trac.wordpress.org', $joined);
         $this->assertMatchesRegularExpression('/href="https?:\/\/[^"]+"/', $joined);
+        $this->assertSame(array('Existing'), mudrava_lucide_field_plugin_links(array('Existing'), 'other-plugin/other.php'));
     }
 
     public function testShortcodeRegistered(): void

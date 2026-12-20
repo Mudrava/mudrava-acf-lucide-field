@@ -25,7 +25,7 @@ test.describe('admin picker', () => {
 		const catalogRequests = [];
 
 		page.on('request', (req) => {
-			if (req.url().includes('mudrava-lucide/v1/icons')) {
+			if (/\/mudrava-lucide\/v1\/icons(?:\?|$)/.test(req.url())) {
 				catalogRequests.push(req.url());
 			}
 		});
@@ -37,7 +37,20 @@ test.describe('admin picker', () => {
 		await expect(picker).toBeVisible();
 		await expect(picker.locator('.mudrava-lucide-preview-name')).toHaveText('Rocket');
 
+		const toggle = picker.locator('.mudrava-lucide-selected-toggle');
+
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		expect(await toggle.locator('button').count()).toBe(0);
+		await expect(picker.locator('.mudrava-lucide-selected > .mudrava-lucide-clear')).toHaveCount(1);
+
+		const searchLabel = picker.locator('.mudrava-lucide-search-label');
+		const searchId = await searchLabel.getAttribute('for');
+
+		await expect(picker.locator('.mudrava-lucide-search')).toHaveId(searchId);
+
 		await picker.locator('.mudrava-lucide-selected').click();
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(searchLabel).toBeVisible();
 		await expect(picker.locator('.mudrava-lucide-selected')).toHaveAttribute('aria-expanded', 'true');
 		await expect(picker.locator('.mudrava-lucide-icon')).toHaveCount(100);
 		await expect.poll(() => catalogRequests.length).toBe(1);
@@ -95,11 +108,14 @@ test.describe('admin picker', () => {
 
 		const first = picker.locator('.mudrava-lucide-icon').first();
 
+		await expect(picker.locator('.mudrava-lucide-grid')).toHaveClass(/has-search/);
+		await expect(first.locator('.mudrava-lucide-icon-label')).toBeVisible();
 		await expect(first).toHaveAttribute('data-icon', 'arrow-left');
 		await first.click();
 
 		await expect(picker.locator('.mudrava-lucide-input')).toHaveValue('arrow-left');
 		await expect(picker.locator('.mudrava-lucide-selected')).toHaveAttribute('aria-expanded', 'false');
+		await expect(toggle).toBeFocused();
 		await expect(picker.locator('.mudrava-lucide-live')).toContainText('selected');
 
 		await picker.locator('.mudrava-lucide-selected').click();
@@ -163,6 +179,100 @@ test.describe('admin picker', () => {
 		await expect(picker2.locator('.mudrava-lucide-input')).toHaveValue('simple:rocket');
 		await page.click('#publish');
 		await expect(page.locator('.notice-success')).toContainText('Post updated', { timeout: 20000 });
+	});
+
+	test('picker uses symbol batches instead of full sprite downloads', async ({ page }) => {
+		const fullSpriteRequests = [];
+		const batchRequests = [];
+
+		page.on('request', (request) => {
+			const url = request.url();
+
+			if (url.endsWith('/assets/sprite.svg') || url.endsWith('/assets/brand-sprite.svg')) {
+				fullSpriteRequests.push(url);
+			}
+
+			if (url.includes('/mudrava-lucide/v1/icons/symbols')) {
+				batchRequests.push(url);
+			}
+		});
+
+		await page.goto(editUrl(IDS.rocket));
+
+		const picker = page.locator('.mudrava-lucide-picker').first();
+
+		await picker.locator('.mudrava-lucide-selected').click();
+		await expect(picker.locator('.mudrava-lucide-icon')).toHaveCount(100);
+		await expect.poll(() => batchRequests.length).toBeGreaterThan(0);
+		await expect.poll(() => page.locator('#mudrava-lucide-sprite-lucide symbol').count()).toBeGreaterThan(0);
+		await expect.poll(() => page.locator('#mudrava-lucide-sprite-simple symbol').count()).toBeGreaterThan(0);
+		await expect(page.locator('#mudrava-lucide-sprite-lucide')).toHaveCount(1);
+		await expect(page.locator('#mudrava-lucide-sprite-simple')).toHaveCount(1);
+
+		const missingTargets = await page.locator('.mudrava-lucide-icon use').evaluateAll((uses) => uses.filter((use) => {
+			const href = use.getAttribute('href') || '';
+
+			return href.startsWith('#') && !document.getElementById(href.slice(1));
+		}).length);
+
+		expect(missingTargets).toBe(0);
+		expect(fullSpriteRequests).toHaveLength(0);
+	});
+
+	test('full sprite fallback works when batches are unavailable', async ({ page }) => {
+		const fullSpriteRequests = [];
+
+		await page.route('**/wp-json/mudrava-lucide/v1/icons/symbols*', (route) => route.abort());
+
+		page.on('request', (request) => {
+			const url = request.url();
+
+			if (url.endsWith('/assets/sprite.svg') || url.endsWith('/assets/brand-sprite.svg')) {
+				fullSpriteRequests.push(url);
+			}
+		});
+
+		await page.goto(editUrl(IDS.rocket));
+
+		const picker = page.locator('.mudrava-lucide-picker').first();
+
+		await picker.locator('.mudrava-lucide-selected').click();
+		await expect(picker.locator('.mudrava-lucide-icon')).toHaveCount(100);
+		await expect.poll(() => page.locator('#mudrava-lucide-sprite-lucide symbol').count()).toBeGreaterThan(0);
+		await expect.poll(() => page.locator('#mudrava-lucide-sprite-simple symbol').count()).toBeGreaterThan(0);
+		await expect(page.locator('#mudrava-lucide-sprite-lucide')).toHaveCount(1);
+		await expect(page.locator('#mudrava-lucide-sprite-simple')).toHaveCount(1);
+
+		const missingTargets = await page.locator('.mudrava-lucide-icon use').evaluateAll((uses) => uses.filter((use) => {
+			const href = use.getAttribute('href') || '';
+
+			return href.startsWith('#') && !document.getElementById(href.slice(1));
+		}).length);
+
+		expect(missingTargets).toBe(0);
+		expect(fullSpriteRequests.length).toBeGreaterThan(0);
+	});
+
+	test('closing while the catalog is loading stays closed', async ({ page }) => {
+		await page.route('**/wp-json/mudrava-lucide/v1/icons', async (route) => {
+			await new Promise((resolve) => setTimeout(resolve, 500));
+			await route.continue();
+		});
+
+		const catalogResponse = page.waitForResponse((response) => response.url().includes('/mudrava-lucide/v1/icons'));
+
+		await page.goto(editUrl(IDS.rocket));
+
+		const picker = page.locator('.mudrava-lucide-picker').first();
+		const selected = picker.locator('.mudrava-lucide-selected');
+
+		await selected.click();
+		await selected.click();
+		await catalogResponse;
+		await page.waitForTimeout(250);
+
+		await expect(selected).toHaveAttribute('aria-expanded', 'false');
+		await expect(picker).not.toHaveClass(/is-open/);
 	});
 
 	test('unknown values: picker marks unknown, save warns without blocking', async ({ page }) => {

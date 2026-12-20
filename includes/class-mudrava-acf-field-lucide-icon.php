@@ -99,6 +99,7 @@ class Mudrava_ACF_Field_Lucide_Icon extends acf_field {
 
 		$config = array(
 			'dataUrl'       => rest_url( 'mudrava-lucide/v1/icons' ),
+			'symbolsUrl'    => rest_url( 'mudrava-lucide/v1/icons/symbols' ),
 			'nonce'         => wp_create_nonce( 'wp_rest' ),
 			'placeholder'   => __( 'Search icons or brand logos...', 'mudrava-acf-lucide-field' ),
 			'noResults'     => __( 'No icons found', 'mudrava-acf-lucide-field' ),
@@ -127,6 +128,10 @@ class Mudrava_ACF_Field_Lucide_Icon extends acf_field {
 	 * @return mixed
 	 */
 	public function load_value( $value, $post_id, $field ) {
+		if ( ! is_scalar( $value ) && null !== $value ) {
+			return '';
+		}
+
 		// Only a missing value gets the default; an explicitly cleared field
 		// stores an empty string, which must survive the round-trip.
 		if ( null === $value ) {
@@ -153,20 +158,24 @@ class Mudrava_ACF_Field_Lucide_Icon extends acf_field {
 	 * @return void
 	 */
 	public function render_field( array $field ): void {
-		$value         = isset( $field['value'] ) ? (string) $field['value'] : '';
-		$placeholder   = ! empty( $field['placeholder'] ) ? (string) $field['placeholder'] : __( 'Search icons or brand logos...', 'mudrava-acf-lucide-field' );
+		$raw_value     = isset( $field['value'] ) ? $field['value'] : '';
+		$value         = is_scalar( $raw_value ) ? (string) $raw_value : '';
+		$placeholder   = ! empty( $field['placeholder'] ) && is_scalar( $field['placeholder'] ) ? (string) $field['placeholder'] : __( 'Search icons or brand logos...', 'mudrava-acf-lucide-field' );
 		$field_id      = esc_attr( (string) $field['id'] );
 		$field_name    = esc_attr( (string) $field['name'] );
 		$preview_label = '' !== $value ? esc_html( $value ) : esc_html__( 'No icon selected', 'mudrava-acf-lucide-field' );
 		?>
 		<div class="mudrava-lucide-picker" data-allow-null="<?php echo esc_attr( (string) ( $field['allow_null'] ?? '' ) ); ?>">
-			<div class="mudrava-lucide-selected" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">
-				<div class="mudrava-lucide-preview">
-					<span class="mudrava-lucide-preview-name"><?php echo $preview_label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-				</div>
+			<div class="mudrava-lucide-selected" aria-expanded="false">
+				<button type="button" class="mudrava-lucide-selected-toggle" aria-haspopup="listbox" aria-expanded="false">
+					<span class="mudrava-lucide-preview">
+						<span class="mudrava-lucide-preview-name"><?php echo $preview_label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					</span>
+				</button>
 				<?php if ( ! empty( $field['allow_null'] ) && '' !== $value ) : ?>
 					<button type="button" class="mudrava-lucide-clear"
-						title="<?php esc_attr_e( 'Clear selection', 'mudrava-acf-lucide-field' ); ?>">
+						title="<?php esc_attr_e( 'Clear selection', 'mudrava-acf-lucide-field' ); ?>"
+						aria-label="<?php esc_attr_e( 'Clear selection', 'mudrava-acf-lucide-field' ); ?>">
 						<span class="dashicons dashicons-no-alt"></span>
 					</button>
 				<?php endif; ?>
@@ -174,7 +183,8 @@ class Mudrava_ACF_Field_Lucide_Icon extends acf_field {
 
 			<div class="mudrava-lucide-dropdown" role="listbox">
 				<div class="mudrava-lucide-search-wrap">
-					<input type="text" class="mudrava-lucide-search" placeholder="<?php echo esc_attr( $placeholder ); ?>"
+					<label for="<?php echo esc_attr( $field_id ); ?>-search" class="mudrava-lucide-search-label"><?php esc_html_e( 'Search icons or brand logos...', 'mudrava-acf-lucide-field' ); ?></label>
+					<input type="text" id="<?php echo esc_attr( $field_id ); ?>-search" class="mudrava-lucide-search" placeholder="<?php echo esc_attr( $placeholder ); ?>"
 						autocomplete="off"
 						role="combobox"
 						aria-expanded="false"
@@ -292,7 +302,7 @@ class Mudrava_ACF_Field_Lucide_Icon extends acf_field {
 	 * @return string The formatted value.
 	 */
 	public function format_value( $value, $post_id, $field ): string {
-		if ( empty( $value ) ) {
+		if ( empty( $value ) || ! is_scalar( $value ) ) {
 			return '';
 		}
 
@@ -323,7 +333,7 @@ class Mudrava_ACF_Field_Lucide_Icon extends acf_field {
 	 * @return string The sanitized value.
 	 */
 	public function update_value( $value, $post_id, $field ): string {
-		if ( empty( $value ) ) {
+		if ( empty( $value ) || ! is_scalar( $value ) ) {
 			return '';
 		}
 
@@ -342,6 +352,10 @@ class Mudrava_ACF_Field_Lucide_Icon extends acf_field {
 	 * @return bool|string True if valid, error message string if invalid.
 	 */
 	public function validate_value( $valid, $value, $field, $input ) {
+		if ( ! empty( $value ) && ! is_scalar( $value ) ) {
+			return __( 'Please select a valid icon.', 'mudrava-acf-lucide-field' );
+		}
+
 		if ( empty( $field['allow_null'] ) && empty( $value ) ) {
 			return __( 'Please select an icon.', 'mudrava-acf-lucide-field' );
 		}

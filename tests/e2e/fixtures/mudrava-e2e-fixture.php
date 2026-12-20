@@ -67,13 +67,73 @@ add_action(
 				),
 			)
 		);
+
+		if ( class_exists( 'acf_field_repeater' ) && class_exists( 'acf_field_flexible_content' ) ) {
+			acf_add_local_field_group(
+				array(
+					'key'        => 'group_e2e_pro_layouts',
+					'title'      => 'E2E Pro Layouts',
+					'menu_order' => 1,
+					'fields'     => array(
+						array(
+							'key'        => 'field_repeater',
+							'label'      => 'Icon Repeater',
+							'name'       => 'icon_repeater',
+							'type'       => 'repeater',
+							'sub_fields' => array(
+								array(
+									'key'           => 'field_repeater_icon',
+									'label'         => 'Repeater Icon',
+									'name'          => 'repeater_icon',
+									'type'          => 'lucide_icon',
+									'allow_null'    => 1,
+									'return_format' => 'name',
+								),
+							),
+						),
+						array(
+							'key'      => 'field_flexible',
+							'label'    => 'Icon Flexible',
+							'name'     => 'icon_flexible',
+							'type'     => 'flexible_content',
+							'layouts'  => array(
+								'icon_layout' => array(
+									'key'        => 'layout_icon',
+									'name'       => 'icon_layout',
+									'label'      => 'Icon Layout',
+									'sub_fields' => array(
+										array(
+											'key'           => 'field_flexible_icon',
+											'label'         => 'Flexible Icon',
+											'name'          => 'flexible_icon',
+											'type'          => 'lucide_icon',
+											'allow_null'    => 1,
+											'return_format' => 'name',
+										),
+									),
+								),
+							),
+						),
+					),
+					'location'   => array(
+						array(
+							array(
+								'param'    => 'post_type',
+								'operator' => '==',
+								'value'    => 'post',
+							),
+						),
+					),
+				)
+			);
+		}
 	}
 );
 
 add_action(
 	'init',
 	static function () {
-		if ( get_option( 'mudrava_e2e_seeded' ) ) {
+		if ( ! is_blog_installed() || get_option( 'mudrava_e2e_seeded' ) ) {
 			return;
 		}
 
@@ -123,6 +183,31 @@ add_action(
 			update_post_meta( $strict_id, '_strict_icon', 'field_strict' );
 		}
 
+		$pro_id = wp_insert_post(
+			array(
+				'post_type'    => 'post',
+				'post_status'  => 'publish',
+				'post_name'    => 'e2e-pro-layouts',
+				'post_title'   => 'E2E Pro layouts',
+				'post_content' => 'Pro layouts',
+			)
+		);
+
+		if ( $pro_id && ! is_wp_error( $pro_id ) ) {
+			update_post_meta( $pro_id, 'icon', 'rocket' );
+			update_post_meta( $pro_id, '_icon', 'field_icon' );
+			update_post_meta( $pro_id, 'icon_repeater', 2 );
+			update_post_meta( $pro_id, '_icon_repeater', 'field_repeater' );
+			update_post_meta( $pro_id, 'icon_repeater_0_repeater_icon', 'rocket' );
+			update_post_meta( $pro_id, '_icon_repeater_0_repeater_icon', 'field_repeater_icon' );
+			update_post_meta( $pro_id, 'icon_repeater_1_repeater_icon', 'simple:github' );
+			update_post_meta( $pro_id, '_icon_repeater_1_repeater_icon', 'field_repeater_icon' );
+			update_post_meta( $pro_id, 'icon_flexible', array( 'icon_layout' ) );
+			update_post_meta( $pro_id, '_icon_flexible', 'field_flexible' );
+			update_post_meta( $pro_id, 'icon_flexible_0_flexible_icon', 'smile' );
+			update_post_meta( $pro_id, '_icon_flexible_0_flexible_icon', 'field_flexible_icon' );
+		}
+
 		wp_insert_post(
 			array(
 				'post_type'    => 'page',
@@ -141,4 +226,139 @@ add_action(
 		update_option( 'mudrava_e2e_seeded', 1 );
 	},
 	30
+);
+
+add_action(
+	'init',
+	static function () {
+		if ( ! is_blog_installed() || get_page_by_path( 'e2e-pro-layouts', OBJECT, 'post' ) ) {
+			return;
+		}
+
+		$pro_id = wp_insert_post(
+			array(
+				'post_type'    => 'post',
+				'post_status'  => 'publish',
+				'post_name'    => 'e2e-pro-layouts',
+				'post_title'   => 'E2E Pro layouts',
+				'post_content' => 'Pro layouts',
+			)
+		);
+
+		if ( ! $pro_id || is_wp_error( $pro_id ) ) {
+			return;
+		}
+
+		update_post_meta( $pro_id, 'icon', 'rocket' );
+		update_post_meta( $pro_id, '_icon', 'field_icon' );
+		update_post_meta( $pro_id, 'icon_repeater', 2 );
+		update_post_meta( $pro_id, '_icon_repeater', 'field_repeater' );
+		update_post_meta( $pro_id, 'icon_repeater_0_repeater_icon', 'rocket' );
+		update_post_meta( $pro_id, '_icon_repeater_0_repeater_icon', 'field_repeater_icon' );
+		update_post_meta( $pro_id, 'icon_repeater_1_repeater_icon', 'simple:github' );
+		update_post_meta( $pro_id, '_icon_repeater_1_repeater_icon', 'field_repeater_icon' );
+		update_post_meta( $pro_id, 'icon_flexible', array( 'icon_layout' ) );
+		update_post_meta( $pro_id, '_icon_flexible', 'field_flexible' );
+		update_post_meta( $pro_id, 'icon_flexible_0_flexible_icon', 'smile' );
+		update_post_meta( $pro_id, '_icon_flexible_0_flexible_icon', 'field_flexible_icon' );
+	},
+	32
+);
+
+add_action(
+	'init',
+	static function () {
+		if ( ! is_blog_installed() || get_option( 'mudrava_e2e_demo_seeded' ) ) {
+			return;
+		}
+
+		$rocket   = get_page_by_path( 'e2e-rocket', OBJECT, 'post' );
+		$edit_url = $rocket ? admin_url( 'post.php?post=' . $rocket->ID . '&action=edit' ) : admin_url( 'edit.php' );
+		$content  = '<h2>ACF icon fields</h2>' .
+			'<p><a href="' . esc_url( $edit_url ) . '">' . ( $rocket ? 'Open ACF icon fields' : 'Open Posts' ) . '</a></p>' .
+			'<p><a href="' . esc_url( home_url( '/e2e-shortcodes/' ) ) . '">Open shortcode demo</a></p>' .
+			'<p><a href="' . esc_url( admin_url( 'options-general.php?page=mudrava-lucide-icons' ) ) . '">Open Custom Icons</a></p>';
+		$demo     = get_page_by_path( 'e2e-acf-demo', OBJECT, 'page' );
+
+		if ( $demo ) {
+			$demo_id = wp_update_post(
+				array(
+					'ID'           => $demo->ID,
+					'post_content' => $content,
+				)
+			);
+		} else {
+			$demo_id = wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_name'    => 'e2e-acf-demo',
+					'post_title'   => 'ACF field demo',
+					'post_content' => $content,
+				)
+			);
+		}
+
+		if ( is_wp_error( $demo_id ) || ! $demo_id ) {
+			return;
+		}
+
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $demo_id );
+		update_option( 'mudrava_e2e_demo_seeded', 1 );
+	},
+	31
+);
+
+add_shortcode(
+	'mudrava_pro_layouts_demo',
+	static function () {
+		if ( ! function_exists( 'get_field' ) ) {
+			return '';
+		}
+
+		$pro = get_page_by_path( 'e2e-pro-layouts', OBJECT, 'post' );
+
+		if ( ! $pro ) {
+			return '';
+		}
+
+		$repeater = get_field( 'icon_repeater', $pro->ID );
+		$flexible = get_field( 'icon_flexible', $pro->ID );
+		$html     = '<h2>Repeater</h2><ul>';
+
+		foreach ( (array) $repeater as $row ) {
+			$value = isset( $row['repeater_icon'] ) ? $row['repeater_icon'] : '';
+			$html .= '<li>' . mudrava_get_lucide_icon( $value ) . ' <code>' . esc_html( $value ) . '</code></li>';
+		}
+
+		$html .= '</ul><h2>Flexible content</h2><ul>';
+
+		foreach ( (array) $flexible as $row ) {
+			$value = isset( $row['flexible_icon'] ) ? $row['flexible_icon'] : '';
+			$html .= '<li>' . mudrava_get_lucide_icon( $value ) . ' <code>' . esc_html( $value ) . '</code></li>';
+		}
+
+		return $html . '</ul>';
+	}
+);
+
+add_action(
+	'init',
+	static function () {
+		if ( ! is_blog_installed() || get_page_by_path( 'e2e-pro-layouts-demo', OBJECT, 'page' ) ) {
+			return;
+		}
+
+		wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_name'    => 'e2e-pro-layouts-demo',
+				'post_title'   => 'Pro repeater and flexible demo',
+				'post_content' => '[mudrava_pro_layouts_demo]',
+			)
+		);
+	},
+	33
 );

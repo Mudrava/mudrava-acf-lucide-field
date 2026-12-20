@@ -6,9 +6,9 @@ Currently, the latest release and the previous minor line receive security updat
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.2.x   | :white_check_mark: |
-| 1.1.x   | :white_check_mark: |
-| < 1.1   | :x:                |
+| 1.10.x  | :white_check_mark: |
+| 1.9.x   | :white_check_mark: |
+| < 1.9   | :x:                |
 
 ## Reporting a Vulnerability
 
@@ -18,9 +18,9 @@ Instead, please email us at **security@mudrava.com** with the details of the vul
 
 ## Security Posture
 
-- Icon markup from the bundled sprite passes through a strict element/attribute allowlist at build time (`data/allowed-svg.json`) and again through `wp_kses()` at runtime. Event-handler attributes, external references (`href`, `xlink:href`) and unexpected elements are dropped or unwrapped.
-- The REST icon catalog (`wp-json/mudrava-lucide/v1/icons`) defaults to logged-in users and can be widened or tightened via the `mudrava_lucide_field_icons_permission` filter.
-- All output is escaped at render time (`esc_html`, `esc_attr`, `esc_url`); stored values are sanitized on save (`update_value`) and validated on save (`validate_value`).
-- The plugin stores no credentials, options with secrets, or user data, and makes no external HTTP requests.
+- Bundled icon markup passes through a strict element and attribute allowlist at build time (`data/allowed-svg.json`) and again through `wp_kses()` at runtime. Custom SVG uploads and stored files use a recursive DOM allowlist that removes dangerous elements and URL or expression paint values.
+- The REST icon catalog (`wp-json/mudrava-lucide/v1/icons`) and symbol batch route (`wp-json/mudrava-lucide/v1/icons/symbols`) default to logged-in users and can be widened or tightened via the `mudrava_lucide_field_icons_permission` filter.
+- All output is escaped at render time (`esc_html`, `esc_attr`, `esc_url`); stored values are sanitized on save (`update_value`) and validated on save (`validate_value`). Non scalar request values are rejected safely.
+- The plugin stores custom icon files and manifest metadata, but no credentials or secret options. Runtime icon rendering makes no external HTTP requests. Build and upstream update tools can make requests only when explicitly run by a maintainer.
 
 Thank you for helping keep the WordPress community secure.

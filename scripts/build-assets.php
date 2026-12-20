@@ -87,12 +87,13 @@ function mudrava_build_sanitize(string $markup, string $icon_id): string
 {
     $allowed = mudrava_build_allowed();
 
-    libxml_use_internal_errors(true);
+    $previous = libxml_use_internal_errors(true);
 
     $doc = new DOMDocument();
-    $ok = $doc->loadXML('<svg xmlns="http://www.w3.org/2000/svg">' . $markup . '</svg>', LIBXML_NOENT | LIBXML_NONET);
+    $ok = $doc->loadXML('<svg xmlns="http://www.w3.org/2000/svg">' . $markup . '</svg>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
     $errors = libxml_get_errors();
     libxml_clear_errors();
+    libxml_use_internal_errors($previous);
 
     if (!$ok || !empty($errors) || null === $doc->documentElement || 0 === $doc->documentElement->childNodes->length) {
         fwrite(STDERR, sprintf("ABORT: malformed markup in symbol '%s': %s\n", $icon_id, trim($errors[0]->message ?? 'unparseable XML')));
@@ -121,6 +122,11 @@ function mudrava_build_sanitize(string $markup, string $icon_id): string
         foreach ($node->attributes as $attr) {
             if (!isset($allowed[$tag][$attr->name])) {
                 fwrite(STDERR, sprintf("ABORT: attribute '%s' not allowed on <%s> in symbol '%s'\n", $attr->name, $tag, $icon_id));
+                exit(1);
+            }
+
+            if (preg_match('/(?:url\s*\(|expression\s*\(|javascript\s*:|vbscript\s*:|data\s*:|@import|behavior\s*:|-moz-binding)/i', $attr->value)) {
+                fwrite(STDERR, sprintf("ABORT: unsafe attribute value on <%s> in symbol '%s'\n", $tag, $icon_id));
                 exit(1);
             }
         }

@@ -35,6 +35,7 @@ phpcs.xml
 .wp-env.json
 .wp-env.override.json
 wp-cli.local.yml
+.stand/
 
 # Log files
 *.log

@@ -3,7 +3,7 @@
  * Plugin Name:       Mudrava Icon Field for ACF with Lucide
  * Plugin URI:        https://wordpress.org/plugins/mudrava-acf-lucide-field/
  * Description:       A custom ACF field type for selecting Lucide icons and Simple Icons brand icons with a visual picker interface.
- * Version:           1.10.0
+ * Version:           1.11.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Mudrava
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-define( 'MUDRAVA_LUCIDE_FIELD_VERSION', '1.10.0' );
+define( 'MUDRAVA_LUCIDE_FIELD_VERSION', '1.11.0' );
 
 /**
  * Bundled Lucide icon asset version (upstream lucide-static release).
@@ -169,26 +169,7 @@ function mudrava_lucide_field_allowed_svg_children(): array {
 		return $allowed;
 	}
 
-	$allowed   = array();
-	$canonical = MUDRAVA_LUCIDE_FIELD_PATH . 'data/allowed-svg.json';
-
-	$filesystem = mudrava_lucide_field_filesystem();
-
-	if ( $filesystem && $filesystem->exists( $canonical ) ) {
-		$json = json_decode( (string) $filesystem->get_contents( $canonical ), true );
-
-		if ( is_array( $json ) && ! empty( $json['elements'] ) && ! empty( $json['attributes'] ) ) {
-			$attrs = array_fill_keys( $json['attributes'], true );
-
-			foreach ( $json['elements'] as $element ) {
-				$allowed[ $element ] = $attrs;
-			}
-
-			return $allowed;
-		}
-	}
-
-	$shape_attrs = array(
+	$shape_attrs     = array(
 		'd'                 => true,
 		'cx'                => true,
 		'cy'                => true,
@@ -217,8 +198,40 @@ function mudrava_lucide_field_allowed_svg_children(): array {
 		'fill-opacity'      => true,
 		'stroke-opacity'    => true,
 	);
+	$safe_elements   = array( 'circle', 'ellipse', 'g', 'line', 'path', 'polygon', 'polyline', 'rect' );
+	$safe_attributes = array_fill_keys( array_keys( $shape_attrs ), true );
+	$canonical       = MUDRAVA_LUCIDE_FIELD_PATH . 'data/allowed-svg.json';
+	$filesystem      = mudrava_lucide_field_filesystem();
 
-	$allowed = array_fill_keys( array( 'circle', 'ellipse', 'g', 'line', 'path', 'polygon', 'polyline', 'rect' ), $shape_attrs );
+	if ( $filesystem && $filesystem->exists( $canonical ) ) {
+		$json = json_decode( (string) $filesystem->get_contents( $canonical ), true );
+
+		if ( is_array( $json ) && isset( $json['elements'], $json['attributes'] ) && is_array( $json['elements'] ) && is_array( $json['attributes'] ) ) {
+			$attrs = array();
+
+			foreach ( $json['attributes'] as $attribute ) {
+				if ( is_string( $attribute ) && isset( $safe_attributes[ $attribute ] ) ) {
+					$attrs[ $attribute ] = true;
+				}
+			}
+
+			$elements = array();
+
+			foreach ( $json['elements'] as $element ) {
+				if ( is_string( $element ) && in_array( $element, $safe_elements, true ) ) {
+					$elements[ $element ] = $attrs;
+				}
+			}
+
+			if ( ! empty( $attrs ) && ! empty( $elements ) ) {
+				$allowed = $elements;
+
+				return $allowed;
+			}
+		}
+	}
+
+	$allowed = array_fill_keys( $safe_elements, $shape_attrs );
 
 	return $allowed;
 }
@@ -951,6 +964,24 @@ function mudrava_lucide_field_register_rest_route(): void {
 			'callback'            => 'mudrava_lucide_field_rest_icons',
 		)
 	);
+
+	register_rest_route(
+		'mudrava-lucide/v1',
+		'/icons/symbols',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'permission_callback' => 'mudrava_lucide_field_icons_permission',
+			'callback'            => 'mudrava_lucide_field_rest_symbols',
+			'args'                => array(
+				'source' => array(
+					'required' => true,
+				),
+				'names'  => array(
+					'required' => true,
+				),
+			),
+		)
+	);
 }
 add_action( 'rest_api_init', 'mudrava_lucide_field_register_rest_route' );
 
@@ -1042,6 +1073,68 @@ function mudrava_lucide_field_rest_icons(): WP_REST_Response {
 	$data = apply_filters( 'mudrava_lucide_field_icon_data', $data );
 
 	return rest_ensure_response( $data );
+}
+
+/**
+ * Return sanitized symbol batches for the admin picker.
+ *
+ * The endpoint keeps the admin payload bounded. The existing sprite URLs remain
+ * available as a fallback for installations that filter or disable REST routes.
+ *
+ * @since 1.11.0
+ *
+ * @param WP_REST_Request $request REST request.
+ * @return WP_REST_Response
+ */
+function mudrava_lucide_field_rest_symbols( $request ): WP_REST_Response {
+	$source = $request->get_param( 'source' );
+
+	if ( ! is_string( $source ) || ! in_array( $source, array( 'lucide', 'simple' ), true ) ) {
+		return new WP_REST_Response( array( 'error' => 'invalid_source' ), 400 );
+	}
+
+	$raw_names = $request->get_param( 'names' );
+	$names     = is_array( $raw_names ) ? $raw_names : explode( ',', (string) $raw_names );
+	$names     = array_filter( $names, 'is_string' );
+	$names     = array_values( array_unique( array_filter( array_map( 'trim', $names ), 'strlen' ) ) );
+
+	if ( empty( $names ) || count( $names ) > 100 ) {
+		return new WP_REST_Response( array( 'error' => 'invalid_names' ), 400 );
+	}
+
+	$is_brand = 'simple' === $source;
+	$prefix   = $is_brand ? 'simple-' : '';
+	$symbols  = array();
+
+	foreach ( $names as $name ) {
+		if ( strlen( $name ) > 128 || ! preg_match( '/^[a-z0-9_-]+$/', $name ) ) {
+			continue;
+		}
+
+		if ( ! mudrava_lucide_field_symbol_exists( $source, $name ) ) {
+			continue;
+		}
+
+		$inner = mudrava_lucide_field_get_symbol( $source, $name );
+
+		if ( '' === $inner ) {
+			continue;
+		}
+
+		$symbols[ $name ] = array(
+			'id'      => $prefix . $name,
+			'inner'   => $inner,
+			'viewBox' => mudrava_lucide_field_get_symbol_viewbox( $source, $name ),
+		);
+	}
+
+	return new WP_REST_Response(
+		array(
+			'source'  => $source,
+			'symbols' => (object) $symbols,
+		),
+		200
+	);
 }
 
 /**
@@ -1497,14 +1590,6 @@ function mudrava_lucide_field_set_custom_icons( array $icons ): void {
 }
 
 /**
- * Sanitize a raw uploaded SVG into standalone markup.
- *
- * @since 1.2.0
- *
- * @param string $raw Uploaded file contents.
- * @return array{markup:string,viewBox:string}|null Null when the input is unusable.
- */
-/**
  * Restore XML self closing on shape elements after kses sanitization.
  *
  * Since WordPress 7.2 kses serializes empty shape elements without the
@@ -1526,8 +1611,81 @@ function mudrava_lucide_field_svg_self_close( string $markup ): string {
 	return null === $fixed ? $markup : $fixed;
 }
 
-function mudrava_lucide_field_sanitize_custom_svg( string $raw ): ?array {
-	if ( '' === $raw || strlen( $raw ) > MUDRAVA_LUCIDE_FIELD_MAX_UPLOAD_BYTES ) {
+/**
+ * Sanitize one SVG element and its descendants against the shape allowlist.
+ *
+ * Disallowed elements are removed with their contents. Text nodes are never
+ * copied into icon markup, which prevents script bodies from becoming visible
+ * text after a HTML sanitizer unwraps an unknown element.
+ *
+ * @since 1.11.0
+ *
+ * @param DOMElement $node     Element to sanitize.
+ * @param DOMDocument $document Owner document.
+ * @param array       $allowed  Allowed elements and attributes.
+ * @return string Sanitized XML, or an empty string for a disallowed element.
+ */
+function mudrava_lucide_field_sanitize_svg_node( DOMElement $node, DOMDocument $document, array $allowed ): string {
+	$tag       = strtolower( (string) $node->localName ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+	$namespace = (string) $node->namespaceURI; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+
+	if ( ! isset( $allowed[ $tag ] ) || ! in_array( $namespace, array( '', 'http://www.w3.org/2000/svg' ), true ) ) {
+		return '';
+	}
+
+	$attributes = array();
+
+	foreach ( $node->attributes as $attribute ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+		$attributes[] = $attribute;
+	}
+
+	foreach ( $attributes as $attribute ) {
+		$name  = strtolower( $attribute->name );
+		$value = trim( $attribute->value );
+
+		if ( ! isset( $allowed[ $tag ][ $name ] ) || preg_match( '/(?:url\s*\(|expression\s*\(|javascript\s*:|vbscript\s*:|data\s*:|@import|behavior\s*:|-moz-binding)/i', $value ) ) {
+			$node->removeAttribute( $attribute->name );
+			continue;
+		}
+
+		$node->setAttribute( $name, $value );
+	}
+
+	$children = array();
+
+	foreach ( $node->childNodes as $child ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+		$children[] = $child;
+	}
+
+	foreach ( $children as $child ) {
+		if ( ! $child instanceof DOMElement || 'g' !== $tag ) {
+			$node->removeChild( $child );
+			continue;
+		}
+
+		if ( '' === mudrava_lucide_field_sanitize_svg_node( $child, $document, $allowed ) ) {
+			$node->removeChild( $child );
+		}
+	}
+
+	if ( 'g' === $tag && 0 === $node->getElementsByTagName( '*' )->length ) {
+		return '';
+	}
+
+	return $document->saveXML( $node );
+}
+
+/**
+ * Sanitize a raw uploaded SVG into standalone markup.
+ *
+ * @since 1.2.0
+ *
+ * @param string $raw              Uploaded file contents.
+ * @param bool   $enforce_max_size Whether to enforce the upload size limit.
+ * @return array{markup:string,viewBox:string}|null Null when the input is unusable.
+ */
+function mudrava_lucide_field_sanitize_custom_svg( string $raw, bool $enforce_max_size = true ): ?array {
+	if ( '' === $raw || ( $enforce_max_size && strlen( $raw ) > MUDRAVA_LUCIDE_FIELD_MAX_UPLOAD_BYTES ) ) {
 		return null;
 	}
 
@@ -1568,29 +1726,21 @@ function mudrava_lucide_field_sanitize_custom_svg( string $raw ): ?array {
 		$viewbox = '0 0 24 24';
 	}
 
-	// Drop any structure that the shape allowlist cannot represent; a removed
-	// wrapper would otherwise leak its children's text as bare nodes.
-	foreach ( array( 'title', 'desc', 'metadata', 'defs', 'use', 'symbol', 'style', 'script', 'a', 'image', 'text', 'tspan', 'textPath', 'switch', 'filter', 'mask', 'clipPath' ) as $tag ) {
-		$nodes = $document->getElementsByTagName( $tag );
-
-		for ( $index = $nodes->length - 1; $index >= 0; $index-- ) {
-			$node = $nodes->item( $index );
-
-			if ( $node instanceof DOMElement && $node->parentNode instanceof DOMNode ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
-				$node->parentNode->removeChild( $node ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
-			}
-		}
-	}
-
-	$inner = '';
+	$allowed  = mudrava_lucide_field_allowed_svg_children();
+	$inner    = '';
+	$children = array();
 
 	foreach ( $root->childNodes as $child ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM property.
+		$children[] = $child;
+	}
+
+	foreach ( $children as $child ) {
 		if ( $child instanceof DOMElement ) {
-			$inner .= $document->saveXML( $child );
+			$inner .= mudrava_lucide_field_sanitize_svg_node( $child, $document, $allowed );
 		}
 	}
 
-	$inner = mudrava_lucide_field_svg_self_close( wp_kses( $inner, mudrava_lucide_field_allowed_svg_children() ) );
+	$inner = mudrava_lucide_field_svg_self_close( wp_kses( $inner, $allowed ) );
 
 	if ( '' === trim( $inner ) ) {
 		return null;
@@ -1658,10 +1808,21 @@ function mudrava_lucide_field_get_custom_icon_markup( string $name ): string {
 		$body = $matches[1];
 	}
 
-	// Иконки, сохранённые до WordPress 7.2, лежат в файлах с уже потерянным
-	// самозакрытием, поэтому нормализуем разметку и до kses, и после него.
-	$body  = mudrava_lucide_field_svg_self_close( $body );
-	$inner = mudrava_lucide_field_svg_self_close( wp_kses( $body, mudrava_lucide_field_allowed_svg_children() ) );
+	// Normalize files saved before WordPress 7.2 before parsing them again.
+	$body = mudrava_lucide_field_svg_self_close( $body );
+
+	if ( strlen( $body ) > MUDRAVA_LUCIDE_FIELD_MAX_UPLOAD_BYTES ) {
+		return '';
+	}
+
+	$wrapped   = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' . esc_attr( $icons[ $name ]['viewBox'] ) . '">' . $body . '</svg>';
+	$sanitized = mudrava_lucide_field_sanitize_custom_svg( $wrapped, false );
+
+	if ( null === $sanitized || ! preg_match( '#^<svg\b[^>]*>(.*)</svg>$#s', $sanitized['markup'], $matches ) ) {
+		return '';
+	}
+
+	$inner = $matches[1];
 
 	if ( '' === trim( $inner ) ) {
 		return '';
@@ -1746,6 +1907,18 @@ function mudrava_lucide_field_sanitize_icon_name( string $name ): string {
  * @return true|WP_Error
  */
 function mudrava_lucide_field_store_custom_icon( string $name, string $markup, array $meta, string $viewbox ) {
+	if ( ! preg_match( '/^[a-z0-9][a-z0-9_-]{0,63}$/', $name ) ) {
+		return new WP_Error( 'mudrava_lucide_write_failed', __( 'The icon file could not be written.', 'mudrava-acf-lucide-field' ) );
+	}
+
+	$sanitized = mudrava_lucide_field_sanitize_custom_svg( $markup );
+
+	if ( null === $sanitized ) {
+		return new WP_Error( 'mudrava_lucide_write_failed', __( 'The icon file could not be written.', 'mudrava-acf-lucide-field' ) );
+	}
+
+	$markup     = $sanitized['markup'];
+	$viewbox    = $sanitized['viewBox'];
 	$filesystem = mudrava_lucide_field_filesystem();
 
 	if ( ! $filesystem ) {
@@ -1798,28 +1971,30 @@ function mudrava_lucide_field_handle_upload() {
 
 	$file = isset( $_FILES['mudrava_icon'] ) && is_array( $_FILES['mudrava_icon'] ) ? $_FILES['mudrava_icon'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- individual keys are sanitized before use.
 
-	$status  = isset( $file['error'] ) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE;
+	$status  = isset( $file['error'] ) && is_scalar( $file['error'] ) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE;
 	$message = 'error';
 	$name    = '';
 
 	if ( UPLOAD_ERR_OK === $status ) {
-		$size = isset( $file['size'] ) ? (int) $file['size'] : 0;
+		$size = isset( $file['size'] ) && is_scalar( $file['size'] ) ? (int) $file['size'] : 0;
 
 		if ( $size <= 0 || $size > MUDRAVA_LUCIDE_FIELD_MAX_UPLOAD_BYTES ) {
 			$message = 'too_large';
 		} else {
 			$filesystem = mudrava_lucide_field_filesystem();
-			$raw        = ! $filesystem ? false : $filesystem->get_contents( (string) $file['tmp_name'] );
+			$tmp_name   = isset( $file['tmp_name'] ) && is_string( $file['tmp_name'] ) ? $file['tmp_name'] : '';
+			$raw        = ! $filesystem || '' === $tmp_name ? false : $filesystem->get_contents( $tmp_name );
 
 			$sanitized = is_string( $raw ) ? mudrava_lucide_field_sanitize_custom_svg( $raw ) : null;
 
 			if ( null === $sanitized ) {
 				$message = 'invalid';
 			} else {
-				$title = isset( $_POST['icon_title'] ) ? sanitize_text_field( wp_unslash( $_POST['icon_title'] ) ) : '';
+				$title = isset( $_POST['icon_title'] ) && is_string( $_POST['icon_title'] ) ? sanitize_text_field( wp_unslash( $_POST['icon_title'] ) ) : '';
 
 				if ( '' === $title ) {
-					$title = pathinfo( sanitize_file_name( (string) $file['name'] ), PATHINFO_FILENAME );
+					$file_name = isset( $file['name'] ) && is_string( $file['name'] ) ? $file['name'] : '';
+					$title     = pathinfo( sanitize_file_name( $file_name ), PATHINFO_FILENAME );
 				}
 
 				$name = mudrava_lucide_field_sanitize_icon_name( $title );
@@ -1827,7 +2002,7 @@ function mudrava_lucide_field_handle_upload() {
 				if ( '' === $name ) {
 					$message = 'invalid';
 				} else {
-					$keywords_input = isset( $_POST['icon_keywords'] ) ? sanitize_text_field( wp_unslash( $_POST['icon_keywords'] ) ) : '';
+					$keywords_input = isset( $_POST['icon_keywords'] ) && is_string( $_POST['icon_keywords'] ) ? sanitize_text_field( wp_unslash( $_POST['icon_keywords'] ) ) : '';
 					$keywords       = preg_split( '/[,;]+/', $keywords_input, -1, PREG_SPLIT_NO_EMPTY );
 					$keywords       = is_array( $keywords ) ? array_values( array_filter( array_map( 'trim', $keywords ) ) ) : array();
 
@@ -1879,7 +2054,7 @@ function mudrava_lucide_field_handle_delete() {
 	check_admin_referer( 'mudrava_lucide_upload_icon', 'mudrava_lucide_upload_nonce' );
 
 	$redirect = admin_url( 'options-general.php?page=mudrava-lucide-icons' );
-	$name     = isset( $_POST['icon_name'] ) ? mudrava_lucide_field_sanitize_icon_name( sanitize_text_field( wp_unslash( $_POST['icon_name'] ) ) ) : '';
+	$name     = isset( $_POST['icon_name'] ) && is_string( $_POST['icon_name'] ) ? mudrava_lucide_field_sanitize_icon_name( sanitize_text_field( wp_unslash( $_POST['icon_name'] ) ) ) : '';
 	$icons    = mudrava_lucide_field_get_custom_icons();
 	$message  = 'not_found';
 
@@ -1992,7 +2167,7 @@ function mudrava_lucide_field_render_custom_icons_page() {
 	mudrava_lucide_field_maybe_prune_custom_icons();
 
 	$icons   = mudrava_lucide_field_get_custom_icons();
-	$message = isset( $_GET['message'] ) ? sanitize_key( wp_unslash( $_GET['message'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice flag, sanitized.
+	$message = isset( $_GET['message'] ) && is_string( $_GET['message'] ) ? sanitize_key( wp_unslash( $_GET['message'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice flag, sanitized.
 
 	$notices = array(
 		'uploaded'  => array(
@@ -2034,7 +2209,7 @@ function mudrava_lucide_field_render_custom_icons_page() {
 		list( $class, $text ) = $notices[ $message ];
 
 		if ( false !== strpos( $text, '%s' ) ) {
-			$icon_name = isset( $_GET['icon'] ) ? sanitize_text_field( wp_unslash( $_GET['icon'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only label, escaped below.
+			$icon_name = isset( $_GET['icon'] ) && is_string( $_GET['icon'] ) ? sanitize_text_field( wp_unslash( $_GET['icon'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only label, escaped below.
 
 			$text = sprintf( $text, esc_html( $icon_name ) );
 		}

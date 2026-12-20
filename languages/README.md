@@ -1,6 +1,6 @@
 # Translations
 
-This plugin ships 27 complete bundled translations and is also set up for
+This plugin ships 28 complete bundled translations and is also set up for
 community translations on translate.wordpress.org.
 
 ## Bundled locales
@@ -20,6 +20,7 @@ community translations on translate.wordpress.org.
 | `id`               | Indonesian             |
 | `it_IT`            | Italian                |
 | `ja`               | Japanese               |
+| `ka`               | Georgian               |
 | `nb`               | Norwegian Bokmål       |
 | `nl_NL`            | Dutch                  |
 | `pl_PL`            | Polish                 |
@@ -50,12 +51,13 @@ bundled catalogs act as the baseline and community improvements apply on top.
 
 Maintainer workflow:
 
-- `php scripts/make-pot.php` regenerates the `.pot` catalog from PHP sources.
-- `python3 scripts/merge-po.py` merges catalogs against the current `.pot` and
-  recompiles the `.mo` files.
-- Translations are written by hand per locale, one language at a time, matching
-  the existing tone and terminology of each catalog. Machine-translated bulk
-  text is not accepted.
+- `php scripts/make-pot.php` regenerates only the `.pot` template from PHP sources.
+- Edit each locale `.po` file by hand, one language at a time, matching the
+  existing tone and terminology of that catalog. Machine-translated bulk text
+  is not accepted.
+- Compile only the reviewed locale `.mo` file with the local gettext workflow.
+  Never run a batch merger that rewrites every catalog or drops contexts and
+  plural forms.
 
 ## Code-side notes
 

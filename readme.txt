@@ -4,7 +4,7 @@ Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ A professional ACF custom field type for selecting Lucide icons and Simple Icons
 * **Custom Icon Library** - Upload your own SVG icons under Settings, sanitized on upload and addressable as `custom:<name>`
 * **Shortcode & Helper** - `[lucide_icon]` shortcode plus `mudrava_get_lucide_icon()` helper for templates
 * **Smart Search** - Filter icons by name or tags instantly
-* **Performant** - Lazy icon catalog over a local REST endpoint, byte-offset sprite lookups, inline frontend SVG output, paginated grid (100 icons per page)
+* **Performant** - Lazy icon catalog and bounded admin symbol batches over local REST endpoints, byte-offset frontend sprite lookups, inline SVG output, paginated grid (100 icons per page)
 * **Native ACF Look** - Seamlessly integrates with ACF's design language
 * **Responsive** - Works on all screen sizes
 * **Accessible** - Keyboard navigation support
@@ -92,11 +92,11 @@ currentColor tint.
 
 = About Lucide Icons =
 
-[Lucide](https://lucide.dev/) is a modern, open-source icon library with 1,700+ carefully crafted icons. The bundled Lucide assets are from `lucide-static` 1.38.0 and are licensed under ISC.
+[Lucide](https://lucide.dev/) is a modern, open-source icon library with 2,184 carefully crafted icons. The bundled Lucide assets are from `lucide-static` 1.91.0 and are licensed under ISC.
 
 = About Brand Icons =
 
-Brand logos are bundled separately from [Simple Icons](https://simpleicons.org/) 16.29.0 and are saved with the `simple:` prefix, for example `simple:facebook`.
+Brand logos are bundled separately from [Simple Icons](https://simpleicons.org/) 16.41.0 and are saved with the `simple:` prefix, for example `simple:facebook`.
 
 Simple Icons is distributed under CC0-1.0, but individual brand logos and trademarks may still be governed by each brand owner's guidelines and permissions. Check the relevant brand guidelines before using a logo in production. Source and guideline URLs from Simple Icons are bundled in `data/brand-icons-meta.json`.
 
@@ -135,7 +135,7 @@ No, the plugin will show an admin notice and the field type will not be availabl
 
 = Does this plugin make external requests? =
 
-No. All icon data is stored locally in the plugin files. No external API calls or CDN requests are made.
+No at runtime. All icon data is stored locally in the plugin files. No external API calls or CDN requests are made by the plugin. Maintainer build and upstream update scripts can make requests only when explicitly run.
 
 = Where are the icons stored? =
 
@@ -171,21 +171,39 @@ Yes. The plugin ships complete translations for 28 languages: Catalan, Czech, Da
 
 **Data Collection:**
 
-This plugin does not collect, store, or transmit any user data or personal information.
+This plugin does not collect or transmit personal data to third parties. It stores icon selections in post meta and, when custom icons are used, stores sanitized SVG files and manifest metadata in the WordPress uploads directory.
 
 **External Requests:**
 
-This plugin does not make any external HTTP requests. All icon data is stored locally and served from your WordPress installation.
+Runtime icon rendering does not make external HTTP requests. All icon data is stored locally and served from your WordPress installation. Maintainer build and upstream update tools can make requests only when explicitly run.
 
 **Cookies:**
 
-This plugin does not use cookies.
+This plugin does not set its own cookies. WordPress and ACF may use authentication or admin cookies.
 
 **Third-Party Services:**
 
-This plugin does not integrate with or send data to any third-party services.
+This plugin does not integrate with or send data to third-party services at runtime.
 
 == Changelog ==
+
+= 1.11.0 - 2026-12-21 =
+
+### Added
+
+- Added bounded admin symbol batches with full sprite fallback.
+- Added Docker and ACF Pro repeater and flexible content test coverage.
+
+### Fixed
+
+- Fixed custom icon viewBox, search labels, async picker state and accessible toggle and clear controls.
+- Hardened custom SVG sanitization, storage validation and request input handling.
+- Improved build asset validation and removed unsafe batch translation scripts.
+
+### Tested
+
+- WordPress 6.0 and 6.8, PHP 7.4 and 8.3, ACF 6.8 free and ACF Pro 6.8.12.
+- PHPUnit 57 tests, 263 assertions; Playwright 20 default tests and 3 Pro tests.
 
 = 1.10.0 - 2026-12-14 =
 

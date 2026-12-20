@@ -27,7 +27,7 @@ hold. Audience: contributors and reviewers.
 │     └─ register REST route mudrava-lucide/v1/icons (lazy catalog)                      │
 │   assets/js/field.js  Vue-like vanilla controller                                     │
 │     ├─ Repository: search index + compat aliases (from REST payload)                  │
-│     ├─ Sprites: lazy <symbol> prefetch from spriteUrl via byte-range-free fetch+slice │
+│     ├─ Sprites: lazy symbol batches from /icons/symbols with full sprite fallback    │
 │     └─ Picker: paginated grid, combobox a11y (roving tabindex + aria-activedescendant)│
 │                                                                                       │
 │ Frontend / templates                                                                  │
@@ -53,12 +53,16 @@ over admin-ajax; (c) register a read-only REST route and fetch the catalog once 
 admin screen, memoized client-side.
 
 **Decision.** (c) — `mudrava-lucide/v1/icons` returns search index + tags + sprite
-URLs + compat aliases + sanitizer vocabulary in one request, permission callback
+URLs + compat aliases + sanitizer vocabulary in one request. A second route,
+`mudrava-lucide/v1/icons/symbols`, returns at most 100 sanitized symbols per request
+for the visible picker page. Both routes use the permission callback
 `is_user_logged_in()` filterable via `mudrava_lucide_field_icons_permission`.
 
 **Consequences.** Admin payload drops to the inline script tag only; the catalog is
 cached in `Repository` for the page lifetime; non-bundled JS must not rely on
-`mudravaLucideField` global anymore. Permission is default-deny-ish (logged-in) but
+`mudravaLucideField` global anymore. Symbol batches avoid downloading the complete
+4 MB brand sprite on every picker screen. Full sprite URLs remain as a fallback when
+the batch route is unavailable. Permission is default-deny-ish (logged-in) but
 the endpoint is public-by-design on multisite author roles; the payload contains only
 bundled public asset metadata, never user data.
 
@@ -121,10 +125,12 @@ icon SVGs can contain `<script>`, `<foreignObject>`, event handlers, `href` to
 `wp_kses` only; (c) both, sharing one machine-readable allowlist.
 
 **Decision.** (c). `data/allowed-svg.json` (elements + attributes, no event
-handlers, no `href`/`xlink:href`) is enforced by `build-assets.php` (the build
-aborts when an upstream symbol violates it) and by `wp_kses()` with
-`mudrava_lucide_field_allowed_svg_children()` at every render. The admin picker re-sanitizes in the browser with
-`DOMParser` before injecting into the grid.
+handlers, no `href`/`xlink:href`) is intersected with a hardcoded safe vocabulary at
+runtime. `build-assets.php` aborts when an upstream symbol violates the build
+contract. Custom uploads use a recursive DOM allowlist that removes disallowed
+elements with their contents and rejects URL, expression and script paint values.
+`wp_kses()` remains a second runtime defense, and the admin picker re-sanitizes in
+the browser with `DOMParser` before injecting into the grid.
 
 **Consequences.** Upstream policy changes fail loudly at build time rather than
 silently shipping markup that the runtime would strip; the runtime kses cost is paid
@@ -190,7 +196,8 @@ lets broken references rot silently in production.
 
 | File | Producer | Consumer | Notes |
 |------|----------|----------|-------|
-| `data/icons.json`, `data/brand-icons.json` | build-assets.php | picker (REST), resolve() | name→label metadata |
+| `data/icons.json`, `data/brand-icons.json` | build-assets.php | picker (REST), resolve() | name to search tags |
+| `data/brand-icons-meta.json` | build-sprites.mjs | brand metadata review | title, hex, source and guidelines |
 | `data/lucide-tags.php`, `data/simple-tags.php` | build-assets.php | REST catalog | precomputed lowercase search tags |
 | `data/lucide-index.php`, `data/simple-index.php` | build-assets.php | runtime render | symbol inner-markup byte offsets |
 | `data/compat-aliases.json` | manual review per update | resolve(), picker | removed-name aliases |
@@ -213,13 +220,27 @@ lets broken references rot silently in production.
 Unit tests (`tests/php/`, PHPUnit 9 with a minimal WordPress-stub bootstrap) run without WordPress:
 `tests/php/bootstrap.php` provides minimal WP/ACF stubs (gettext, escaping,
 transients, filters, REST, `acf_field` base class with hook-registration mirroring
-ACF 6.x, `PHP_kses_Test_Kses` as a DOM-based kses double). The full plugin is loaded
-through it, so helper/field-class logic (resolve, sanitize, validate, render,
-notices) is covered. `php scripts/build-assets.php --check` and
-`node scripts/minify-assets.mjs --check` guard the generated artifacts;
-`vendor/bin/phpcs` and `npx eslint .` enforce style. End-to-end tests
-(`tests/e2e/`, Playwright) run against a real WordPress + ACF instance created
-by `scripts/e2e-setup.sh`: they cover the lazy catalog fetch, picker search and
-keyboard a11y, save persistence, the warn/error unknown-value paths, the
-inline/sprite frontend rendering and REST permission, with fixture state reset
-before every test.
+ACF 6.x, `PHP_kses_Test_Kses` as a DOM-based kses double). These tests cover pure
+logic but are not a substitute for WordPress integration tests.
+
+The Docker stand runs WordPress, MariaDB and WP-CLI in containers:
+
+```
+bash tests/bootstrap-stand.sh
+WP_BASE_URL=http://127.0.0.1:8888 \
+WP_SITE_PATH=$PWD/tests/.stand/wp \
+WP_BIN=$PWD/tests/stand/wp-cli.sh \
+WP_ADMIN_USER=admin WP_ADMIN_PASS=adminpass123 \
+npx playwright test
+```
+
+The stand defaults to WordPress 6.8 and PHP 8.3. Set `WP_VERSION` and
+`WP_IMAGE_TAG` to test another supported combination. Playwright uses one worker.
+When ACF Pro is installed, `npm run test:e2e:pro` runs the separate repeater and
+flexible content suite without skips in the free suite.
+The suite covers the lazy catalog, bounded symbol batches and full sprite fallback,
+picker search and keyboard accessibility, async close behavior, save persistence,
+unknown-value warn/error paths, custom SVG upload and read sanitization, inline and
+sprite frontend rendering, and REST permissions. Fixture state is reset before
+tests. `php scripts/build-assets.php --check`, `node scripts/minify-assets.mjs --check`,
+`vendor/bin/phpcs` and `npx eslint .` guard generated artifacts and style.
