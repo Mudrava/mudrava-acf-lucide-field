@@ -100,6 +100,24 @@ class PluginFunctionsTest extends TestCase
         $this->assertStringNotContainsString('onerror', $symbol);
     }
 
+    public function testGetSymbolRestoresSelfClosingShapesAfterKses(): void
+    {
+        $GLOBALS['mudrava_test_kses_unclosed_shapes'] = true;
+
+        try {
+            $symbol = mudrava_lucide_field_get_symbol('lucide', 'volcano');
+        } finally {
+            unset($GLOBALS['mudrava_test_kses_unclosed_shapes']);
+        }
+
+        $document = new DOMDocument();
+
+        $this->assertTrue(
+            $document->loadXML('<svg xmlns="http://www.w3.org/2000/svg">' . $symbol . '</svg>'),
+            'Symbol markup must remain well-formed XML after kses'
+        );
+    }
+
     public function testGetSymbolForBrandSource(): void
     {
         $symbol = mudrava_lucide_field_get_symbol('simple', 'github');

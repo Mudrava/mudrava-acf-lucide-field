@@ -3,7 +3,7 @@
  * Plugin Name:       Mudrava Icon Field for ACF with Lucide
  * Plugin URI:        https://wordpress.org/plugins/mudrava-acf-lucide-field/
  * Description:       A custom ACF field type for selecting Lucide icons and Simple Icons brand icons with a visual picker interface.
- * Version:           1.11.0
+ * Version:           1.11.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Mudrava
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-define( 'MUDRAVA_LUCIDE_FIELD_VERSION', '1.11.0' );
+define( 'MUDRAVA_LUCIDE_FIELD_VERSION', '1.11.1' );
 
 /**
  * Bundled Lucide icon asset version (upstream lucide-static release).
@@ -391,7 +391,7 @@ function mudrava_lucide_field_get_symbol( string $source, string $name ): string
 	}
 
 	// Defense in depth: re-sanitize even though markup is sanitized at build time.
-	$markup            = '' === $symbol ? '' : wp_kses( $symbol, mudrava_lucide_field_allowed_svg_children() );
+	$markup            = '' === $symbol ? '' : mudrava_lucide_field_svg_self_close( wp_kses( $symbol, mudrava_lucide_field_allowed_svg_children() ) );
 	$memo[ $memo_key ] = $markup;
 
 	return $markup;
@@ -450,7 +450,7 @@ function mudrava_lucide_field_parse_sprite_symbols( string $sprite_path, string 
 			continue;
 		}
 
-		$symbols[ $slug ] = wp_kses( $markup, mudrava_lucide_field_allowed_svg_children() );
+		$symbols[ $slug ] = mudrava_lucide_field_svg_self_close( wp_kses( $markup, mudrava_lucide_field_allowed_svg_children() ) );
 	}
 
 	$memo[ $memo_key ] = $symbols;

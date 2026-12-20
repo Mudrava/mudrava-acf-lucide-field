@@ -4,7 +4,7 @@ Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.11.0
+Stable tag: 1.11.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -186,6 +186,18 @@ This plugin does not set its own cookies. WordPress and ACF may use authenticati
 This plugin does not integrate with or send data to third-party services at runtime.
 
 == Changelog ==
+
+= 1.11.1 - 2026-12-21 =
+
+### Fixed
+
+- Restored self-closing SVG shapes after `wp_kses()` on WordPress 7.2, keeping symbol batches valid and preventing unnecessary full sprite fallback.
+- Stabilized Playwright symbol target waits.
+
+### Tested
+
+- WordPress 7.2 default and ACF Pro suites, plus the previous WordPress 6.0 and 6.8 matrix.
+- PHPUnit 58 tests, 264 assertions; Playwright 20 default tests and 3 Pro tests.
 
 = 1.11.0 - 2026-12-21 =
 

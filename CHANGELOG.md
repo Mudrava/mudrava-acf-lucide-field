@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.1] - 2026-12-21
+
+### Fixed
+
+- Restored self-closing SVG shapes after `wp_kses()` on WordPress 7.2, keeping symbol batches valid and preventing unnecessary full sprite fallback.
+- Stabilized Playwright symbol target waits.
+
+### Tested
+
+- WordPress 7.2 default and ACF Pro suites, plus the previous WordPress 6.0 and 6.8 matrix.
+- PHPUnit 58 tests, 264 assertions; Playwright 20 default tests and 3 Pro tests.
+
 ## [1.11.0] - 2026-12-21
 
 ### Added

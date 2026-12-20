@@ -142,7 +142,13 @@ function delete_transient($name) // phpcs:ignore
  */
 function wp_kses($string, $allowed_html, $allowed_protocols = array()) // phpcs:ignore
 {
-    return PHP_kses_Test_Kses::sanitize($string, $allowed_html);
+    $sanitized = PHP_kses_Test_Kses::sanitize($string, $allowed_html);
+
+    if (!empty($GLOBALS['mudrava_test_kses_unclosed_shapes'])) {
+        $sanitized = preg_replace('/<(circle|ellipse|line|path|polygon|polyline|rect)\b([^>]*?)\/>/', '<$1$2>', $sanitized);
+    }
+
+    return $sanitized;
 }
 
 function add_filter($tag, $callback, $priority = 10, $args = 1) // phpcs:ignore
