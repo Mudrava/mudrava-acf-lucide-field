@@ -13,6 +13,11 @@ test.use({ storageState: AUTH_FILE });
 const IDS = JSON.parse(fs.readFileSync(path.join(__dirname, '.auth', 'ids.json'), 'utf8'));
 
 const editUrl = (id) => `/wp-admin/post.php?post=${id}&action=edit`;
+const missingSymbolTargets = (page) => page.locator('.mudrava-lucide-icon use').evaluateAll((uses) => uses.filter((use) => {
+	const href = use.getAttribute('href') || '';
+
+	return href.startsWith('#') && !document.getElementById(href.slice(1));
+}).length);
 
 test.describe('admin picker', () => {
 	test.describe.configure({ mode: 'serial' });
@@ -209,13 +214,7 @@ test.describe('admin picker', () => {
 		await expect(page.locator('#mudrava-lucide-sprite-lucide')).toHaveCount(1);
 		await expect(page.locator('#mudrava-lucide-sprite-simple')).toHaveCount(1);
 
-		const missingTargets = await page.locator('.mudrava-lucide-icon use').evaluateAll((uses) => uses.filter((use) => {
-			const href = use.getAttribute('href') || '';
-
-			return href.startsWith('#') && !document.getElementById(href.slice(1));
-		}).length);
-
-		expect(missingTargets).toBe(0);
+		await expect.poll(() => missingSymbolTargets(page)).toBe(0);
 		expect(fullSpriteRequests).toHaveLength(0);
 	});
 
@@ -243,13 +242,7 @@ test.describe('admin picker', () => {
 		await expect(page.locator('#mudrava-lucide-sprite-lucide')).toHaveCount(1);
 		await expect(page.locator('#mudrava-lucide-sprite-simple')).toHaveCount(1);
 
-		const missingTargets = await page.locator('.mudrava-lucide-icon use').evaluateAll((uses) => uses.filter((use) => {
-			const href = use.getAttribute('href') || '';
-
-			return href.startsWith('#') && !document.getElementById(href.slice(1));
-		}).length);
-
-		expect(missingTargets).toBe(0);
+		await expect.poll(() => missingSymbolTargets(page)).toBe(0);
 		expect(fullSpriteRequests.length).toBeGreaterThan(0);
 	});
 
