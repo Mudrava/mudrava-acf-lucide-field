@@ -12,6 +12,7 @@ eslint.config.mjs
 package.json
 package-lock.json
 playwright.config.mjs
+playwright.pro.config.mjs
 phpunit.xml
 tests
 test-results
