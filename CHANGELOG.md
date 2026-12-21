@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-21
+
+### Added
+
+- Updated bundled assets to `lucide-static` `1.94.0` (2199 Lucide symbols; 15 new icons: `circle-dollar-sign-off`, `circle-small-off`, `circles-small`, `clock-x`, `duck`, `egg-crack`, `folder-box`, `hammer-ball-peen`, `leather`, `shield-arrow-right-enter`, `table-dictionary`, `trowel`, `user-question-mark`, `user-round-question-mark` and `wardrobe`). `simple-icons` remains `16.41.0` with 3478 brand logos.
+
+### Changed
+
+- Existing Lucide artwork, stored values, public APIs and all 69 compatibility aliases are unchanged. The upstream 1.91.0 to 1.94.0 comparison found no removed icons or renames.
+- Corrected the upstream update instructions so sprite minification runs before byte index generation.
+
+### Tested
+
+- PHPUnit 58 tests, 264 assertions on PHP 8.6 and PHP 7.4; PHPCS, ESLint and generated asset checks passed.
+- Docker WordPress 6.0, 6.8 and 7.2, PHP 8.3, ACF free 6.8.13.1: 20 Playwright tests passed on each version. ACF Pro 6.8.12 on WordPress 7.2: 3 Playwright tests passed.
+- Compatibility probe against 1.11.1 confirmed identical rendering and resolution for all 2184 previous Lucide icons, 69 aliases and 3478 brand icons.
+
 ## [1.11.1] - 2026-12-21
 
 ### Fixed

@@ -18,7 +18,7 @@ class GeneratedDataTest extends TestCase
     public function testIndexesAndTagsMatchEveryCatalogEntry(): void
     {
         $errors = array();
-        $expected_counts = array('lucide' => 2184, 'simple' => 3478);
+        $expected_counts = array('lucide' => 2199, 'simple' => 3478);
 
         foreach ($this->sets() as $set) {
             list($source, $json_file, $sprite_file) = $set;

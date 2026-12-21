@@ -4,7 +4,7 @@ Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.11.1
+Stable tag: 1.12.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ A professional ACF custom field type for selecting Lucide icons and Simple Icons
 
 = Features =
 
-* **Visual Icon Picker** - Browse and select from 2,184 Lucide icons and 3,478 brand logos
+* **Visual Icon Picker** - Browse and select from 2,199 Lucide icons and 3,478 brand logos
 * **Brand Icons** - Brand logos use Simple Icons values such as `simple:facebook`
 * **Custom Icon Library** - Upload your own SVG icons under Settings, sanitized on upload and addressable as `custom:<name>`
 * **Shortcode & Helper** - `[lucide_icon]` shortcode plus `mudrava_get_lucide_icon()` helper for templates
@@ -92,7 +92,7 @@ currentColor tint.
 
 = About Lucide Icons =
 
-[Lucide](https://lucide.dev/) is a modern, open-source icon library with 2,184 carefully crafted icons. The bundled Lucide assets are from `lucide-static` 1.91.0 and are licensed under ISC.
+[Lucide](https://lucide.dev/) is a modern, open-source icon library with 2,199 carefully crafted icons. The bundled Lucide assets are from `lucide-static` 1.94.0 and are licensed under ISC.
 
 = About Brand Icons =
 
@@ -186,6 +186,23 @@ This plugin does not set its own cookies. WordPress and ACF may use authenticati
 This plugin does not integrate with or send data to third-party services at runtime.
 
 == Changelog ==
+
+= 1.12.0 - 2026-12-21 =
+
+### Added
+
+- Updated bundled assets to `lucide-static` `1.94.0` (2199 Lucide symbols; 15 new icons: `circle-dollar-sign-off`, `circle-small-off`, `circles-small`, `clock-x`, `duck`, `egg-crack`, `folder-box`, `hammer-ball-peen`, `leather`, `shield-arrow-right-enter`, `table-dictionary`, `trowel`, `user-question-mark`, `user-round-question-mark` and `wardrobe`). `simple-icons` remains `16.41.0` with 3478 brand logos.
+
+### Changed
+
+- Existing Lucide artwork, stored values, public APIs and all 69 compatibility aliases are unchanged. The upstream 1.91.0 to 1.94.0 comparison found no removed icons or renames.
+- Corrected the upstream update instructions so sprite minification runs before byte index generation.
+
+### Tested
+
+- PHPUnit 58 tests, 264 assertions on PHP 8.6 and PHP 7.4; PHPCS, ESLint and generated asset checks passed.
+- Docker WordPress 6.0, 6.8 and 7.2, PHP 8.3, ACF free 6.8.13.1: 20 Playwright tests passed on each version. ACF Pro 6.8.12 on WordPress 7.2: 3 Playwright tests passed.
+- Compatibility probe against 1.11.1 confirmed identical rendering and resolution for all 2184 previous Lucide icons, 69 aliases and 3478 brand icons.
 
 = 1.11.1 - 2026-12-21 =
 

@@ -45,6 +45,6 @@ for (const pkg of packages) {
 if (behind > 0) {
 	console.log('\nUpstream icon libraries have newer versions.');
 	console.log('Update scripts/upstream-versions.json, then run:');
-	console.log('  node scripts/build-sprites.mjs && php scripts/build-assets.php && node scripts/minify-assets.mjs');
+	console.log('  node scripts/build-sprites.mjs --lucide-tgz <lucide.tgz> --simple-tgz <simple.tgz> && node scripts/minify-assets.mjs && php scripts/build-assets.php');
 	process.exitCode = 1;
 }

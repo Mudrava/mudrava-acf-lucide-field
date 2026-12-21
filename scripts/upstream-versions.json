@@ -1,8 +1,8 @@
 {
   "lucideStatic": {
-    "version": "1.91.0",
-    "integrity": "sha512-yAqxh8H5ZiXzJunysLy+DlCrzblmbtZEd/B2dGhgE//LKKpv1DO7FmyOdypiDYoNQjlqao1fY781tFzZsiBIzg==",
-    "tarball": "https://registry.npmjs.org/lucide-static/-/lucide-static-1.91.0.tgz"
+    "version": "1.94.0",
+    "integrity": "sha512-g/BZwgqPboPZwtf7CUJgHCK//zBBzVB4xbFRSBEgY6vad5fFY+YkgIWvRtsxQHnW8QM1WlAkrL/wD48xk8QmuQ==",
+    "tarball": "https://registry.npmjs.org/lucide-static/-/lucide-static-1.94.0.tgz"
   },
   "simpleIcons": {
     "version": "16.41.0",
