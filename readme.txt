@@ -4,7 +4,7 @@ Tags: acf, advanced-custom-fields, icon picker, lucide, svg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ A professional ACF custom field type for selecting Lucide icons and Simple Icons
 
 = Features =
 
-* **Visual Icon Picker** - Browse and select from 2,199 Lucide icons and 3,478 brand logos
+* **Visual Icon Picker** - Browse and select from 2,212 Lucide icons and 3,480 brand logos
 * **Brand Icons** - Brand logos use Simple Icons values such as `simple:facebook`
 * **Custom Icon Library** - Upload your own SVG icons under Settings, sanitized on upload and addressable as `custom:<name>`
 * **Shortcode & Helper** - `[lucide_icon]` shortcode plus `mudrava_get_lucide_icon()` helper for templates
@@ -92,11 +92,11 @@ currentColor tint.
 
 = About Lucide Icons =
 
-[Lucide](https://lucide.dev/) is a modern, open-source icon library with 2,199 carefully crafted icons. The bundled Lucide assets are from `lucide-static` 1.94.0 and are licensed under ISC.
+[Lucide](https://lucide.dev/) is a modern, open-source icon library with 2,212 carefully crafted icons. The bundled Lucide assets are from `lucide-static` 1.96.0 and are licensed under ISC.
 
 = About Brand Icons =
 
-Brand logos are bundled separately from [Simple Icons](https://simpleicons.org/) 16.41.0 and are saved with the `simple:` prefix, for example `simple:facebook`.
+Brand logos are bundled separately from [Simple Icons](https://simpleicons.org/) 16.42.0 and are saved with the `simple:` prefix, for example `simple:facebook`.
 
 Simple Icons is distributed under CC0-1.0, but individual brand logos and trademarks may still be governed by each brand owner's guidelines and permissions. Check the relevant brand guidelines before using a logo in production. Source and guideline URLs from Simple Icons are bundled in `data/brand-icons-meta.json`.
 
@@ -186,6 +186,16 @@ This plugin does not set its own cookies. WordPress and ACF may use authenticati
 This plugin does not integrate with or send data to third-party services at runtime.
 
 == Changelog ==
+
+= 1.13.0 - 2026-12-28 =
+
+### Added
+
+- Updated bundled assets to `lucide-static` `1.96.0` (2212 Lucide symbols; 13 new icons: `badge-off`, `calendar-day-first`, `calendar-day-last`, `calendar-dot`, `car-plug`, `car-zap`, `laptop-minimal-off`, `laptop-minimal-x`, `leather-off`, `parallelogram`, `search-plus`, `tag-cog` and `user-clock`). `simple-icons` bumped to `16.42.0` (3480 brand logos; 2 new: Simple Icons Standard and Singlepath).
+
+### Changed
+
+- Upstream artwork refresh: `bitcoin`, `git-branch-plus`, `joystick`, `lasso-select`, `mail-search` and `regex` (lucide-static) plus `deepgram` and `qwen` (simple-icons) were redrawn upstream. No icons were removed or renamed; all 69 compatibility aliases are unchanged.
 
 = 1.12.0 - 2026-12-21 =
 

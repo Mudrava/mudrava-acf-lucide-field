@@ -4387,8 +4387,8 @@
   },
   "deepgram": {
     "title": "Deepgram",
-    "hex": "13EF93",
-    "source": "https://deepgram.com/company/newsroom",
+    "hex": "E042FF",
+    "source": "https://deepgram.com/icon.svg",
     "guidelines": ""
   },
   "deepin": {
@@ -14743,7 +14743,7 @@
   },
   "qwen": {
     "title": "QWen",
-    "hex": "6950EF",
+    "hex": "082DFF",
     "source": "https://qwen.ai",
     "guidelines": ""
   },
@@ -16397,6 +16397,12 @@
     "source": "https://cdn.simpleicons.org",
     "guidelines": ""
   },
+  "simpleiconsstandard": {
+    "title": "Simple Icons Standard",
+    "hex": "141517",
+    "source": "https://github.com/simple-icons/standard/blob/d19325567e6ddcbaf3aa74f7b974db8e325f569b/web/mark.svg",
+    "guidelines": ""
+  },
   "simplelocalize": {
     "title": "SimpleLocalize",
     "hex": "222B33",
@@ -16431,6 +16437,12 @@
     "title": "Singapore Airlines",
     "hex": "F99F1C",
     "source": "https://www.singaporeair.com",
+    "guidelines": ""
+  },
+  "singlepath": {
+    "title": "Singlepath",
+    "hex": "315BFF",
+    "source": "https://github.com/LitoMore/singlepath/blob/6ea0f1d81407a9aefd1138656007e571e1e663ee/web/public/mark.svg",
     "guidelines": ""
   },
   "singlestore": {

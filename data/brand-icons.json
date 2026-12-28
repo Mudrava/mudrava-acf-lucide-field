@@ -5853,7 +5853,7 @@
     "simple-icons",
     "deepgram",
     "Deepgram",
-    "#13EF93"
+    "#E042FF"
   ],
   "deepin": [
     "brand",
@@ -19661,7 +19661,7 @@
     "simple-icons",
     "qwen",
     "QWen",
-    "#6950EF"
+    "#082DFF"
   ],
   "qwik": [
     "brand",
@@ -21863,6 +21863,14 @@
     "Simple Icons CDN",
     "#111111"
   ],
+  "simpleiconsstandard": [
+    "brand",
+    "logo",
+    "simple-icons",
+    "simpleiconsstandard",
+    "Simple Icons Standard",
+    "#141517"
+  ],
   "simplelocalize": [
     "brand",
     "logo",
@@ -21910,6 +21918,14 @@
     "singaporeairlines",
     "Singapore Airlines",
     "#F99F1C"
+  ],
+  "singlepath": [
+    "brand",
+    "logo",
+    "simple-icons",
+    "singlepath",
+    "Singlepath",
+    "#315BFF"
   ],
   "singlestore": [
     "brand",
