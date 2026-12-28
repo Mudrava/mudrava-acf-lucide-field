@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upstream artwork refresh: `bitcoin`, `git-branch-plus`, `joystick`, `lasso-select`, `mail-search` and `regex` (lucide-static) plus `deepgram` and `qwen` (simple-icons) were redrawn upstream. No icons were removed or renamed; all 69 compatibility aliases are unchanged.
 
+### Tested
+
+- PHPUnit 58 tests, 264 assertions on PHP 8.6; PHPCS, ESLint and generated asset checks passed.
+- Docker WordPress 6.0, 6.8 and 7.2, PHP 8.3, ACF free 6.8.13.1: 20 Playwright tests passed on each version. ACF Pro 6.8.12 on WordPress 7.2: 3 Playwright tests passed.
+- Compatibility probe against 1.12.0 confirmed identical resolution for all 2199 previous Lucide icons, 69 aliases and 3478 brand icons; rendered output differs only for the eight upstream-redrawn icons listed above.
+
 ## [1.12.0] - 2026-12-21
 
 ### Added
